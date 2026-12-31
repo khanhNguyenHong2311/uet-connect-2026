@@ -14,7 +14,8 @@ type Transition = 'blink' | 'spark'
 export function App() {
   const [scene, setScene] = useState<Scene>('intro')
   const [veil, setVeil] = useState<Transition | null>(null)
-  const [muted, setMuted] = useState(true)
+  const [soundChoice, setSoundChoice] = useState<boolean | null>(null)
+  const muted = soundChoice ?? scene !== 'quiz'
   const [tabHidden, setTabHidden] = useState(document.hidden)
   const [audio] = useState(() => new AudioManager())
   const timers = useRef<number[]>([])
@@ -34,7 +35,7 @@ export function App() {
   useEffect(() => {
     if (scene !== 'intro') return
     const preload = window.setTimeout(() => {
-      for (const url of [assets.trail, assets.byte, assets.goal]) {
+      for (const url of [assets.trail, assets.byte, assets.byteStride, assets.goal]) {
         const image = new Image()
         image.src = url
       }
@@ -51,7 +52,7 @@ export function App() {
     transitioning.current = true
     const style = scene === 'quiz' || scene === 'twist' ? 'spark' : 'blink'
     setVeil(style)
-    if (style === 'spark') audio.play('transition')
+    if (scene === 'quiz') audio.play('transition')
     timers.current = [
       window.setTimeout(() => setScene(nextScene[scene]), 225),
       window.setTimeout(() => {
@@ -64,7 +65,7 @@ export function App() {
 
   const onToggleSound = useCallback(() => {
     audio.setMuted(!muted)
-    setMuted(!muted)
+    setSoundChoice(!muted)
   }, [audio, muted])
 
   const sound = { muted, onToggleSound }

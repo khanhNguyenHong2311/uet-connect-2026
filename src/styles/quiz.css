@@ -12,13 +12,18 @@
   transform: translate3d(var(--mist-x, 0px), 0, 0);
 }
 .journey-fade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 0 14%, #eaf6fd63, transparent 43%), linear-gradient(180deg, transparent 84%, #f7fbfe 100%); }
-.journey-caption { position: absolute; z-index: 2; left: var(--left); top: clamp(88px, 22%, 150px); }
+.journey-caption { position: absolute; z-index: 2; left: var(--left); top: calc(var(--top) + 52px); }
 .journey-caption .eyebrow { color: #234762; background: #f2f9fbb8; border: 1px solid #224a6b23; border-radius: 100px; padding: 5px 9px; }
-.journey-caption p { font: 510 clamp(35px, 5vw, 78px)/.94 var(--serif); letter-spacing: -.048em; margin-top: 9px; text-shadow: 0 1px 14px #eaf7ff9c; }
+.journey-caption p { font: 510 clamp(23px, 3.3vw, 50px)/1 var(--serif); letter-spacing: -.045em; margin-top: 7px; text-shadow: 0 1px 14px #eaf7ff9c; }
 .byte-anchor, .goal-item, .byte-shadow, .fire-aura { position: absolute; }
 .byte-anchor { z-index: 3; width: 14%; transform: translate(-49%, -92%); pointer-events: none; }
 .byte-anchor img { width: 100%; transform-origin: 50% 92%; rotate: var(--lean, 0deg); }
-.byte-moving img { scale: 1.012; }
+.byte-stride {
+  position: absolute; inset: 0; opacity: var(--stride-visible, 0); background-repeat: no-repeat;
+  background-size: 400% 300%; background-position: var(--stride-x, 0%) var(--stride-y, 0%);
+  transform-origin: 50% 92%; transform: rotate(var(--lean, 0deg)) scale(var(--stretch-x, 1), var(--stretch-y, 1));
+}
+.byte-anchor img { opacity: calc(1 - var(--stride-visible, 0)); }
 .byte-shiver { animation: shiver 390ms ease-in-out; }
 @keyframes shiver { 20%, 60% { translate: -4px 1px; rotate: -5deg; } 40%, 80% { translate: 4px 0; rotate: 4deg; } }
 .byte-shadow { z-index: 2; width: 4%; height: 1.4%; transform: translate(-48%,-36%); background: #17365379; border-radius: 50%; filter: blur(4px); }
@@ -71,8 +76,7 @@
 }
 @media (max-width: 480px) {
   .journey-frame { height: 59vh; height: 59dvh; min-height: 270px; }
-  .journey-caption { top: 23%; }
-  .journey-caption p { font-size: clamp(37px, 9vw, 46px); }
+  .journey-caption p { font-size: clamp(23px, 6vw, 29px); }
   .quiz-panel { padding-top: 4px; }
   .choice { font-size: 13px; padding-inline: 7px; gap: 7px; }
   .choice-letter { flex-basis: 25px; inline-size: 25px; block-size: 27px; }
@@ -80,8 +84,7 @@
 @media (orientation: landscape) and (max-height: 540px) {
   .quiz-scene { display: grid; grid-template-columns: 56% 44%; }
   .journey-frame { height: 100%; min-height: 100vh; min-height: 100dvh; }
-  .journey-caption { top: 29%; }
-  .journey-caption p { font-size: clamp(29px, 5vw, 51px); }
+  .journey-caption p { font-size: clamp(21px, 3.4vw, 31px); }
   .quiz-panel { align-items: center; padding: var(--top) var(--right) var(--bottom) 14px; }
   .quiz-content h1 { font-size: clamp(21px, 6vh, 32px); }
   .choices { grid-template-columns: repeat(2,minmax(0,1fr)); }

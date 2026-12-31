@@ -197,9 +197,6 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
       )}
       <div className="video-footer">
         <span className="video-label">{intro ? 'Mở đầu' : 'Chiếc điện thoại'}</span>
-        <div className="video-track" role="progressbar" aria-label="Tiến trình video" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, time / duration) * 100)}>
-          <i style={{ transform: `scaleX(${Math.min(1, time / duration)})` }} />
-        </div>
         {status !== 'error' && (
           <button type="button" className="icon-button playback" onClick={togglePlayback} aria-label={status === 'playing' ? 'Tạm dừng đoạn phim' : 'Phát đoạn phim'}>
             {status === 'playing' ? <Pause size={18} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}

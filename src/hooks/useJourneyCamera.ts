@@ -2,16 +2,17 @@ import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import { legs, stops, type Point } from '../data/checkpoints'
 
 const imageRatio = 1672 / 941
+type Pose = { stride: number; lean: number; stretch: number }
 
 export function useJourneyCamera(
   frame: RefObject<HTMLDivElement | null>, world: RefObject<HTMLDivElement | null>,
   character: RefObject<HTMLDivElement | null>, shadow: RefObject<HTMLDivElement | null>,
 ) {
-  const position = useRef<{ ground: Point; lift: number }>({ ground: stops[0], lift: 0 })
+  const position = useRef<{ ground: Point; lift: number; pose?: Pose }>({ ground: stops[0], lift: 0 })
   const dimensions = useRef({ width: 0, worldWidth: 0 })
 
-  const paint = useCallback((ground: Point, lift = 0, lean = 0) => {
-    position.current = { ground, lift }
+  const paint = useCallback((ground: Point, lift = 0, pose?: Pose) => {
+    position.current = { ground, lift, pose }
     const [x, y] = ground
     const { width, worldWidth } = dimensions.current
     const margin = width * (0.32 + 0.1 * x / 100)
@@ -21,7 +22,16 @@ export function useJourneyCamera(
     if (character.current) {
       character.current.style.left = `${x}%`
       character.current.style.top = `${y - lift}%`
-      character.current.style.setProperty('--lean', `${lean}deg`)
+      character.current.style.setProperty('--stride-visible', pose ? '1' : '0')
+      if (pose) {
+        character.current.style.setProperty('--stride-x', `${pose.stride % 4 * 100 / 3}%`)
+        character.current.style.setProperty('--stride-y', `${Math.floor(pose.stride / 4) * 50}%`)
+        character.current.style.setProperty('--lean', `${pose.lean}deg`)
+        character.current.style.setProperty('--stretch-x', String(1 - pose.stretch * 0.6))
+        character.current.style.setProperty('--stretch-y', String(1 + pose.stretch))
+      } else {
+        character.current.style.removeProperty('--lean')
+      }
     }
     if (shadow.current) {
       shadow.current.style.left = `${x}%`
@@ -45,7 +55,7 @@ export function useJourneyCamera(
       dimensions.current = { width, worldWidth }
       layer.style.width = `${worldWidth}px`
       layer.style.top = `${top}px`
-      paint(position.current.ground, position.current.lift)
+      paint(position.current.ground, position.current.lift, position.current.pose)
     }
 
     const observer = new ResizeObserver(resize)
@@ -58,7 +68,7 @@ export function useJourneyCamera(
 }
 
 export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
-  paint: (ground: Point, lift?: number, lean?: number) => void
+  paint: (ground: Point, lift?: number, pose?: Pose) => void
   step: () => void
   finish: () => void
 }) {
@@ -68,6 +78,9 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
     Math.hypot(x - points[i][0], (y - points[i][1]) / imageRatio)
   ))
   const total = distances.reduce((sum, length) => sum + length, 0)
+  const leaping = index === 2
+  const onBridge = index === 3
+  const uphill = index === 1 || index === 4
   let frame = 0
   let lastTime: number | undefined
   let elapsed = 0
@@ -93,14 +106,24 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
       const fraction = distance / distances[segment]
       const [x0, y0] = points[segment]
       const [x1, y1] = points[segment + 1]
-      const footfall = Math.floor(progress * (index === 2 ? 3 : 6))
+      const gait = eased * (onBridge ? 4.2 : uphill ? 3.6 : 3.2)
+      const footfall = leaping ? segment + Number(fraction >= 0.9) - 1 : Math.floor(gait * 2)
       if (footfall !== lastStep) {
         callbacks.step()
         lastStep = footfall
       }
-      const bounce = index === 2 ? 0 : Math.abs(Math.sin(progress * 6 * Math.PI)) * 0.5
-      const lift = 4 * leg.arcs[segment] * fraction * (1 - fraction) + bounce
-      callbacks.paint([x0 + (x1 - x0) * fraction, y0 + (y1 - y0) * fraction], lift, index === 4 ? 5 : 2)
+
+      const arc = 4 * fraction * (1 - fraction)
+      const hop = Math.abs(Math.sin(gait * 2 * Math.PI))
+      const bounce = leaping ? 0 : hop * (onBridge ? 0.72 : 0.52)
+      const lean = leaping ? 13 * (0.5 - fraction) : (onBridge ? 8 : uphill && y1 < y0 ? 10 : 3) + Math.sin(gait * Math.PI * 2) * 3
+      const stretch = leaping ? -0.11 + arc * 0.18 : -0.055 + bounce * 0.15
+      const stride = leaping ? Math.round(fraction * 11) : Math.floor(gait * 12) % 12
+      callbacks.paint(
+        [x0 + (x1 - x0) * fraction, y0 + (y1 - y0) * fraction],
+        arc * leg.arcs[segment] + bounce,
+        { lean, stretch, stride },
+      )
     }
     frame = requestAnimationFrame(tick)
   }

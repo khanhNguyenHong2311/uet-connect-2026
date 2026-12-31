@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Mở địa chỉ Vite in ra trong terminal. Đoạn mở đầu phát ở chế độ tắt tiếng. Nút loa áp dụng cho cả hai đoạn phim và âm thanh gameplay.
+Mở địa chỉ Vite in ra trong terminal. Hai đoạn phim mặc định tắt tiếng. Quiz phát âm thanh từ lần chọn đáp án đầu tiên. Nút loa ghi nhớ lựa chọn giữa các cảnh.
 
 ## Build và triển khai
 
@@ -38,7 +38,7 @@ Thời gian, địa điểm, URL đăng ký, key visual và logo chính thức �
 
 ## Quyết định triển khai
 
-- Năm chặng dùng ảnh địa hình liên tục và cùng hệ tọa độ với BYTE và đốm lửa. Kit có một tư thế BYTE nên chuyển động được mô phỏng bằng đường đi, độ nảy, độ nghiêng và bóng chân.
+- Năm chặng dùng ảnh địa hình liên tục và cùng hệ tọa độ với BYTE và đốm lửa. Bảng 12 khung hình dựng từ sprite BYTE trong kit tạo chuyển động chân và khăn. Tốc độ bước, độ nghiêng và độ nảy thay đổi theo từng chặng, với nhịp riêng khi nhảy qua suối băng và chạy qua cầu gỗ.
 - Sau câu 5 có một nhịp dừng ngắn cạnh đốm lửa. Đoạn phim cú twist tự phát sau nhịp này hoặc phát sớm khi bấm **Nhặt điện thoại**. Chữ trong MP4 được giữ nguyên. Khi video lỗi, màn hình dùng hai tranh có sẵn trong kit.
 - Video giữ hướng phù hợp với màn hình và khôi phục thời điểm phát khi đổi nguồn. Cảnh cú twist giữ trọn khung hình với nền mờ ở các tỷ lệ dễ cắt chữ. Chế độ giảm chuyển động cho phép chủ động phát hoặc bỏ qua phim.
 - Website chuẩn bị ảnh gameplay trong lúc mở đầu. Ảnh recap được tải khi mở từng chương. Mỗi cảnh chỉ tải MP4 phù hợp với hướng màn hình. Các MP4 gốc khoảng 6–9 MB mỗi bản.

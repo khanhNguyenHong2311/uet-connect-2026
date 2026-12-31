@@ -43,6 +43,7 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   await page.goto('./')
   await page.waitForFunction(() => document.querySelector('video')!.currentTime > 1.8)
   await expect(page.locator('video')).toHaveJSProperty('muted', true)
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
   await screenshot(page, '01-intro-desktop')
   await expectScene(page, 'quiz')
   await screenshot(page, '02-quiz-desktop')
@@ -60,7 +61,9 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
     for (let i = 0; i < 3; i++) (node as HTMLButtonElement).click()
   })
   await expect(page.getByRole('button', { name: '8 bit', exact: true })).toBeDisabled()
+  await expect(character.locator('.byte-stride')).toHaveCSS('opacity', '1')
   await expectCompleted(page, 1)
+  await expect(character.locator('.byte-stride')).toHaveCSS('opacity', '0')
   expect(await character.evaluate((node) => (node as HTMLElement).style.left)).not.toBe(startingPosition)
 
   for (let i = 1; i < answers.length; i++) {
@@ -70,6 +73,7 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
 
   await expectScene(page, 'twist')
   await expect(page.locator('video')).toHaveCount(1)
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
   await page.waitForFunction(() => document.querySelector('video')!.currentTime > 3.5)
   await screenshot(page, '03-twist-desktop')
   await expectScene(page, 'memories')

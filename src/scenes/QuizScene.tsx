@@ -58,6 +58,7 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
 
   const answer = useCallback((index: number) => {
     if (locked.current || !question || index >= question.choices.length) return
+    audio.setMuted(muted)
     if (index !== question.correctIndex) {
       setWrong(index)
       setMisses((value) => value + 1)
@@ -82,7 +83,7 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
         cancelMove.current = undefined
       },
     })
-  }, [completed, paint, question, reduced, audio])
+  }, [completed, paint, question, reduced, audio, muted])
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -106,8 +107,9 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
             {arrived && <button type="button" className="goal-hit" tabIndex={-1} onClick={onEnd} aria-label="Nhặt điện thoại cạnh đống lửa" />}
           </div>
           <div className="byte-shadow" ref={shadow} />
-          <div className={`byte-anchor ${correct !== null ? 'byte-moving' : ''}`} ref={character} data-testid="byte-anchor">
+          <div className="byte-anchor" ref={character} data-testid="byte-anchor">
             <img key={shake} className={shake ? 'byte-shiver' : ''} src={assets.byte} alt="Gấu trắng BYTE đeo khăn đỏ và balo bo mạch" draggable={false} />
+            <div className="byte-stride" style={{ backgroundImage: `url(${assets.byteStride})` }} aria-hidden="true" />
           </div>
         </div>
         <div className="journey-mist" aria-hidden="true" />
@@ -116,7 +118,7 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
         <Masthead muted={muted} onToggleSound={onToggleSound} />
         <div className="journey-caption">
           <span className="eyebrow"><Compass size={16} aria-hidden="true" /> Bắc Cực</span>
-          <p>Đường qua<br />thung lũng</p>
+          <p>Đường qua thung lũng</p>
         </div>
       </div>
 
