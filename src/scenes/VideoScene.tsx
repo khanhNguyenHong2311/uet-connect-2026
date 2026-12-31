@@ -6,6 +6,8 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useSceneFocus } from '../hooks/useSceneFocus'
 import '../styles/video.css'
 
+type VideoVariant = 'tall' | 'wide' | 'panoramic'
+
 interface Props {
   scene: 'intro' | 'twist'
   muted: boolean
@@ -15,8 +17,11 @@ interface Props {
 
 export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
   const tall = useMediaQuery('(orientation: portrait)')
+  const panoramic = useMediaQuery('(min-aspect-ratio: 11/6)')
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const [orientation, setOrientation] = useState<'tall' | 'wide'>(tall ? 'tall' : 'wide')
+  // Choose the closest landscape crop for the twist; leave the intro unchanged.
+  const preferredVariant: VideoVariant = tall ? 'tall' : scene === 'twist' && panoramic ? 'panoramic' : 'wide'
+  const [variant, setVariant] = useState<VideoVariant>(preferredVariant)
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState<'loading' | 'playing' | 'paused' | 'blocked' | 'error'>('loading')
   const [time, setTime] = useState(0)
@@ -27,15 +32,16 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
   const wantsPlay = useRef(!reduced)
   const finished = useRef(false)
   const intro = scene === 'intro'
-  const source = assets[scene][orientation]
-  const poster = intro ? assets.introPoster[orientation] : assets.phone
+  const introVariant = variant === 'tall' ? 'tall' : 'wide'
+  const source = intro ? assets.intro[introVariant] : assets.twist[variant]
+  const poster = intro ? assets.introPoster[introVariant] : assets.phone
   const complete = useEffectEvent(onEnd)
 
   useSceneFocus(intro ? '#intro-title' : '#twist-title')
 
   useEffect(() => {
-    if (status !== 'error' && duration - time > 0.8) setOrientation(tall ? 'tall' : 'wide')
-  }, [tall, duration, time, status])
+    if (status !== 'error' && duration - time > 0.8) setVariant(preferredVariant)
+  }, [preferredVariant, duration, time, status])
 
   useEffect(() => {
     const player = video.current
@@ -167,7 +173,7 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
 
   function retry() {
     setFallbackStep(0)
-    setOrientation(tall ? 'tall' : 'wide')
+    setVariant(preferredVariant)
     wantsPlay.current = true
     setAttempt((value) => value + 1)
   }
