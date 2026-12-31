@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Compass, Flame, X } from 'lucide-react'
+import { ArrowRight, Compass, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AudioManager } from '../audio'
 import { AnswerBurst } from '../components/AnswerBurst'
@@ -6,7 +6,7 @@ import { Atmosphere } from '../components/Atmosphere'
 import { Masthead } from '../components/Masthead'
 import { assets } from '../data/assets'
 import { goal, legs } from '../data/checkpoints'
-import { questions } from '../data/questions'
+import { createQuestionRun } from '../data/questions'
 import { moveAlongLeg, useJourneyCamera } from '../hooks/useJourneyCamera'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useSceneFocus } from '../hooks/useSceneFocus'
@@ -20,10 +20,10 @@ interface Props {
 }
 
 export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
+  const [questions] = useState(() => createQuestionRun(legs.length - 1))
   const [completed, setCompleted] = useState(0)
   const [correct, setCorrect] = useState<number | null>(null)
   const [wrong, setWrong] = useState<number | null>(null)
-  const [misses, setMisses] = useState(0)
   const [shake, setShake] = useState(0)
   const locked = useRef(false)
   const cancelMove = useRef<(() => void) | undefined>(undefined)
@@ -42,12 +42,6 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
   useLayoutEffect(() => { locked.current = false }, [completed])
   useEffect(() => () => cancelMove.current?.(), [])
   useEffect(() => {
-    if (!arrived) return
-    const timeout = window.setTimeout(onEnd, reduced ? 850 : 1850)
-    return () => window.clearTimeout(timeout)
-  }, [arrived, onEnd, reduced])
-
-  useEffect(() => {
     const updateSound = () => audio.setAmbience(muted || document.hidden ? null : arrived ? 'fire' : 'wind')
     updateSound()
     document.addEventListener('visibilitychange', updateSound)
@@ -62,7 +56,6 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
     audio.setMuted(muted)
     if (index !== question.correctIndex) {
       setWrong(index)
-      setMisses((value) => value + 1)
       setShake((value) => value + 1)
       audio.play('miss')
       return
@@ -78,12 +71,11 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
       finish: () => {
         setCompleted(completed + 1)
         if (completed + 1 < questions.length) setCorrect(null)
-        setMisses(0)
         cancelMove.current?.()
         cancelMove.current = undefined
       },
     })
-  }, [arrived, completed, paint, question, reduced, audio, muted])
+  }, [arrived, completed, paint, question, questions.length, reduced, audio, muted])
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -94,7 +86,7 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
     return () => window.removeEventListener('keydown', handleKey)
   }, [answer])
 
-  const feedback = correct !== null ? question.success : wrong !== null ? question.miss : 'Trả lời đúng để BYTE tiến lên.'
+  const feedback = correct !== null ? 'Đúng rồi! BYTE tiến lên.' : wrong !== null ? 'Brrr… sai mất rồi. Thử lại nhé!' : 'Trả lời đúng để BYTE tiến lên.'
 
   return (
     <section className={`quiz-scene ${arrived ? 'at-goal' : ''}`}>
@@ -104,7 +96,6 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
           <div className="fire-aura" style={{ left: `${goal[0]}%`, top: `${goal[1]}%` }} aria-hidden="true" />
           <div className="goal-item" style={{ left: `${goal[0]}%`, top: `${goal[1]}%` }}>
             <img src={assets.goal} alt="Điện thoại cạnh đống lửa" draggable={false} />
-            {arrived && <button type="button" className="goal-hit" tabIndex={-1} onClick={onEnd} aria-label="Nhặt điện thoại cạnh đống lửa" />}
           </div>
           <div className="byte-shadow" ref={shadow} />
           <div className="byte-anchor" ref={character} data-testid="byte-anchor" role="img" aria-label="Gấu trắng BYTE đeo khăn đỏ và balo bo mạch">
@@ -142,7 +133,6 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
                     onClick={() => answer(index)}>
                     <span className="choice-letter" aria-hidden="true">{'ABCD'[index]}</span>
                     <span>{choice}</span>
-                    {correct === index && <Check size={17} aria-hidden="true" />}
                     {wrong === index && <X size={16} aria-hidden="true" />}
                     {correct === index && <AnswerBurst correct />}
                     {wrong === index && <AnswerBurst key={shake} correct={false} />}
@@ -150,13 +140,15 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
                 ))}
               </div>
               <p className={`quiz-feedback ${correct !== null ? 'success' : ''}`} role="status">
-                {feedback}{wrong !== null && misses >= 2 && <span> Gợi ý: {question.hint}</span>}
+                {feedback}
               </p>
             </div>
             {arrived && (
               <div className="arrival">
                 <h1 id="arrival-title" tabIndex={-1}>BYTE đã đến đích!</h1>
-                <button type="button" className="dark-button" onClick={onEnd}><Flame size={18} aria-hidden="true" /> Nhặt điện thoại <ArrowRight size={18} aria-hidden="true" /></button>
+                <button type="button" className="dark-button pickup-button" onClick={onEnd}>
+                  <Sparkles size={18} aria-hidden="true" /> Nhặt điện thoại <ArrowRight size={18} aria-hidden="true" />
+                </button>
               </div>
             )}
           </div>

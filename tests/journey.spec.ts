@@ -1,7 +1,19 @@
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
+import { finalQuestion, questionBank } from '../src/data/questions'
 
-const answers = [3, 2, 4, 1, 3]
+const stageCount = 5
+
+async function currentQuestion(page: Page) {
+  const prompt = await page.locator('#quiz-question').textContent()
+  const question = [...questionBank, finalQuestion].find((item) => item.prompt === prompt)
+  if (!question) throw new Error(`Câu hỏi ngoài ngân hàng: ${prompt}`)
+  return question
+}
+
+async function correctChoice(page: Page) {
+  return page.locator('.choice').nth((await currentQuestion(page)).correctIndex)
+}
 
 function scene(page: Page) {
   return page.locator('main[data-scene]')
@@ -61,18 +73,23 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
 
   const character = page.getByTestId('byte-anchor')
   const startingPosition = await character.evaluate((node) => (node as HTMLElement).style.left)
+  const firstQuestion = await currentQuestion(page)
+  const seen = new Set([firstQuestion.id])
   await expect(character.locator('.byte-stride')).toHaveCSS('background-position', '0% 0%')
-  await page.getByRole('button', { name: '2 bit', exact: true }).click()
-  await page.getByRole('button', { name: '4 bit', exact: true }).click()
+  await expect(page.locator('.choice svg')).toHaveCount(0)
+  await expect(page.locator('.choices')).not.toContainText('✅')
+  await page.locator('.choice').nth((firstQuestion.correctIndex + 1) % 4).click()
+  await page.locator('.choice').nth((firstQuestion.correctIndex + 2) % 4).click()
   await expect(page.locator('.burst-wrong')).toHaveCount(1)
-  await expect(page.getByRole('status')).toContainText('Hai mũ ba')
+  await expect(page.getByRole('status')).toContainText('Thử lại nhé!')
   await expectCompleted(page, 0)
 
   // Issue multiple events before React can disable the buttons.
-  await page.getByRole('button', { name: '8 bit', exact: true }).evaluate((node) => {
+  const firstCorrect = await correctChoice(page)
+  await firstCorrect.evaluate((node) => {
     for (let i = 0; i < 3; i++) (node as HTMLButtonElement).click()
   })
-  await expect(page.getByRole('button', { name: '8 bit', exact: true })).toBeDisabled()
+  await expect(firstCorrect).toBeDisabled()
   await expect(page.locator('.burst-correct')).toHaveCount(1)
   await expect(character.locator('.byte-stride')).not.toHaveCSS('background-position', '0% 0%')
   await expect(character.locator('.byte-stride')).toHaveCSS('opacity', '1')
@@ -86,11 +103,22 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   await expect(character.locator('.byte-stride')).toHaveCSS('background-position', '0% 0%')
   expect(await character.evaluate((node) => (node as HTMLElement).style.left)).not.toBe(startingPosition)
 
-  for (let i = 1; i < answers.length; i++) {
-    await page.keyboard.press(String(answers[i]))
+  for (let i = 1; i < stageCount; i++) {
+    const question = await currentQuestion(page)
+    expect(seen.has(question.id)).toBe(false)
+    expect(question.id === finalQuestion.id).toBe(i === stageCount - 1)
+    seen.add(question.id)
+    await page.keyboard.press(String(question.correctIndex + 1))
     await expectCompleted(page, i + 1)
   }
 
+  const pickup = page.getByRole('button', { name: 'Nhặt điện thoại', exact: true })
+  await pickup.hover()
+  // The former arrival timer fired after 1850 ms, even without a click.
+  await page.waitForTimeout(2100)
+  await expectScene(page, 'quiz')
+  await expect(page.locator('video')).toHaveCount(0)
+  await pickup.click()
   await expectScene(page, 'twist')
   await expect(page.locator('video')).toHaveCount(1)
   await expect(page.getByRole('progressbar')).toHaveCount(0)
@@ -157,11 +185,11 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
   await expectScene(page, 'quiz')
   await expect(page.getByRole('button', { name: 'Tắt âm thanh' })).toBeVisible()
   await screenshot(page, '02-quiz-mobile')
-  await page.getByRole('button', { name: '8 bit', exact: true }).tap()
+  await (await correctChoice(page)).tap()
   await page.setViewportSize({ width: 844, height: 390 })
   await expectCompleted(page, 1)
   await page.setViewportSize({ width: 390, height: 844 })
-  for (let i = 1; i < answers.length; i++) {
+  for (let i = 1; i < stageCount; i++) {
     const frame = page.getByTestId('journey-frame')
     await expect.poll(() => frame.evaluate((node) => node.clientWidth)).toBe(390)
     const stageHeight = await frame.evaluate((node) => node.clientHeight)
@@ -178,7 +206,7 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
       requestAnimationFrame(sample)
       return samples
     }) : null
-    await page.locator('.choice').nth(answers[i] - 1).tap()
+    await (await correctChoice(page)).tap()
     await expectCompleted(page, i + 1)
     if (liftSamples) {
       const samples = await liftSamples.jsonValue()
@@ -187,7 +215,7 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
       expect(samples.filter((lift, frame) => lift > 1 && (samples[frame - 1] ?? 0) <= 1)).toHaveLength(1)
     }
     expect(await frame.evaluate((node) => node.clientHeight)).toBe(stageHeight)
-    if (i === answers.length - 1) {
+    if (i === stageCount - 1) {
       expect(await page.locator('.quiz-body').evaluate((node) => node.clientHeight)).toBe(panelHeight)
     }
   }
@@ -230,7 +258,7 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
 test('Các kích thước yêu cầu giữ vùng chạm và đáp án trong màn hình', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await skipIntro(page)
-  await page.getByRole('button', { name: '8 bit', exact: true }).click()
+  await (await correctChoice(page)).click()
   await expectCompleted(page, 1)
   for (const [width, height] of [[360, 800], [375, 812], [390, 844], [430, 932], [768, 1024], [844, 390], [1024, 768], [1366, 768], [1440, 900], [1920, 1080], [2560, 1080]]) {
     await page.setViewportSize({ width, height })
@@ -279,10 +307,12 @@ test('Video lỗi có ảnh dự phòng và tiếp tục được', async ({ pag
   await expect(page.getByText('Đoạn phim chưa tải được.')).toBeVisible()
   await page.getByRole('button', { name: 'Tiếp tục' }).click()
   await expectScene(page, 'quiz')
-  for (let i = 0; i < answers.length; i++) {
-    await page.keyboard.press(String(answers[i]))
+  for (let i = 0; i < stageCount; i++) {
+    const question = await currentQuestion(page)
+    await page.keyboard.press(String(question.correctIndex + 1))
     await expectCompleted(page, i + 1)
   }
+  await page.getByRole('button', { name: 'Nhặt điện thoại', exact: true }).click()
   await expectScene(page, 'twist')
   await expect(page.getByAltText('BYTE vui mừng ôm điện thoại')).toBeVisible()
   await page.getByRole('button', { name: 'Tiếp tục' }).click()
