@@ -28,6 +28,15 @@ async function expectCompleted(page: Page, count: number) {
   await expect(page.getByRole('progressbar', { name: 'Số chặng đã vượt' })).toHaveAttribute('aria-valuenow', String(count))
 }
 
+async function startIntroPlayback(page: Page) {
+  const start = page.getByRole('button', { name: 'Chạm để bắt đầu' })
+  await expect(start.or(page.getByRole('button', { name: 'Tắt âm thanh' })).first()).toBeVisible()
+  await page.waitForFunction(() => document.querySelector('video')!.currentTime > .05
+    || document.querySelector('.intro .video-message .light-button'))
+  if (await start.isVisible()) await start.click()
+  await page.waitForFunction(() => document.querySelector('video')!.currentTime > 1.8)
+}
+
 test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', async ({ page, context }) => {
   const errors: string[] = []
   const media = new Set<string>()
@@ -41,8 +50,8 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('./')
-  await page.waitForFunction(() => document.querySelector('video')!.currentTime > 1.8)
-  await expect(page.locator('video')).toHaveJSProperty('muted', true)
+  await expect(page.locator('video')).toHaveJSProperty('muted', false)
+  await startIntroPlayback(page)
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Tạm dừng đoạn phim' })).toHaveCount(0)
   await screenshot(page, '01-intro-desktop')
@@ -54,6 +63,7 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   const startingPosition = await character.evaluate((node) => (node as HTMLElement).style.left)
   await page.getByRole('button', { name: '2 bit', exact: true }).click()
   await page.getByRole('button', { name: '4 bit', exact: true }).click()
+  await expect(page.locator('.burst-wrong')).toHaveCount(1)
   await expect(page.getByRole('status')).toContainText('Hai mũ ba')
   await expectCompleted(page, 0)
 
@@ -62,6 +72,7 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
     for (let i = 0; i < 3; i++) (node as HTMLButtonElement).click()
   })
   await expect(page.getByRole('button', { name: '8 bit', exact: true })).toBeDisabled()
+  await expect(page.locator('.burst-correct')).toHaveCount(1)
   await expect(character.locator('.byte-stride')).not.toHaveCSS('background-position', '0% 0%')
   await expectCompleted(page, 1)
   await expect(character.locator('.byte-stride')).toHaveCSS('background-position', '0% 0%')
@@ -119,7 +130,8 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
   }))
   await page.goto('./')
   const video = page.locator('video')
-  await page.waitForFunction(() => document.querySelector('video')!.currentTime > 1.8)
+  await expect(video).toHaveJSProperty('muted', false)
+  await startIntroPlayback(page)
   await expect(page.getByRole('button', { name: 'Tạm dừng đoạn phim' })).toHaveCount(0)
   await screenshot(page, '01-intro-mobile')
   const playedUntil = await video.evaluate((media) => media.currentTime)
@@ -127,6 +139,8 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
   await expect(video).toHaveJSProperty('videoWidth', 1920)
   await expect.poll(() => video.evaluate((media) => media.currentTime)).toBeGreaterThan(playedUntil - .22)
   await expect(video).toHaveJSProperty('paused', false)
+  await page.getByRole('button', { name: 'Tắt âm thanh' }).tap()
+  await expect(video).toHaveJSProperty('muted', true)
   await page.getByRole('button', { name: 'Bật âm thanh' }).tap()
   await expect(video).toHaveJSProperty('muted', false)
   await page.setViewportSize({ width: 390, height: 844 })
@@ -143,9 +157,13 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
     const frame = page.getByTestId('journey-frame')
     await expect.poll(() => frame.evaluate((node) => node.clientWidth)).toBe(390)
     const stageHeight = await frame.evaluate((node) => node.clientHeight)
+    const panelHeight = await page.locator('.quiz-body').evaluate((node) => node.clientHeight)
     await page.locator('.choice').nth(answers[i] - 1).tap()
     await expectCompleted(page, i + 1)
     expect(await frame.evaluate((node) => node.clientHeight)).toBe(stageHeight)
+    if (i === answers.length - 1) {
+      expect(await page.locator('.quiz-body').evaluate((node) => node.clientHeight)).toBe(panelHeight)
+    }
   }
   const camera = await page.locator('.journey-world').evaluate((node) => {
     const world = node.getBoundingClientRect()

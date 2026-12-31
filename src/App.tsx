@@ -9,13 +9,12 @@ import { VideoScene } from './scenes/VideoScene'
 
 const nextScene = { intro: 'quiz', quiz: 'twist', twist: 'memories', memories: 'reveal', reveal: 'intro' } as const
 type Scene = keyof typeof nextScene
-type Transition = 'blink' | 'spark'
+type Transition = 'blink' | 'spark' | 'camp'
 
 export function App() {
   const [scene, setScene] = useState<Scene>('intro')
   const [veil, setVeil] = useState<Transition | null>(null)
-  const [soundChoice, setSoundChoice] = useState<boolean | null>(null)
-  const muted = soundChoice ?? scene !== 'quiz'
+  const [muted, setMuted] = useState(false)
   const [tabHidden, setTabHidden] = useState(document.hidden)
   const [audio] = useState(() => new AudioManager())
   const timers = useRef<number[]>([])
@@ -50,22 +49,22 @@ export function App() {
       return
     }
     transitioning.current = true
-    const style = scene === 'quiz' || scene === 'twist' ? 'spark' : 'blink'
+    const style = scene === 'quiz' ? 'camp' : scene === 'twist' ? 'spark' : 'blink'
     setVeil(style)
     if (scene === 'quiz') audio.play('transition')
     timers.current = [
-      window.setTimeout(() => setScene(nextScene[scene]), 225),
+      window.setTimeout(() => setScene(nextScene[scene]), style === 'camp' ? 320 : 225),
       window.setTimeout(() => {
         setVeil(null)
         transitioning.current = false
         timers.current = []
-      }, 480),
+      }, style === 'camp' ? 720 : 480),
     ]
   }, [scene, reduced, audio])
 
   const onToggleSound = useCallback(() => {
     audio.setMuted(!muted)
-    setSoundChoice(!muted)
+    setMuted(!muted)
   }, [audio, muted])
 
   const sound = { muted, onToggleSound }

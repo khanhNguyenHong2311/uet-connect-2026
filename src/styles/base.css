@@ -90,6 +90,7 @@ h1, p, figure { margin: 0; }
 .scene-veil { position: fixed; inset: 0; z-index: 50; animation: veil 480ms ease-in-out both; }
 .veil-blink { background: #0d1b2a; }
 .veil-spark { background: radial-gradient(ellipse at 65% 55%, #fff6dd, #edc298); }
+.veil-camp { background: radial-gradient(ellipse at 72% 55%, #ffead1, #cc9a71 80%); animation-duration: 720ms; }
 @keyframes veil { 0%, 100% { opacity: 0; } 43%, 54% { opacity: 1; } }
 .tab-hidden *, .tab-hidden *::before, .tab-hidden *::after { animation-play-state: paused !important; }
 @media (max-width: 600px) { .atmosphere i:nth-child(n+17) { display: none; } }

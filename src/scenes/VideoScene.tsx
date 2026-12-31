@@ -136,6 +136,13 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
     }
   }, [source, attempt])
 
+  useEffect(() => {
+    const player = video.current
+    if (muted && status === 'blocked' && wantsPlay.current && player) {
+      void player.play().catch(() => {})
+    }
+  }, [muted, status])
+
   function togglePlayback() {
     const player = video.current
     if (!player) return

@@ -10,7 +10,7 @@ export class AudioManager {
   private context: AudioContext | undefined
   private master: GainNode | undefined
   private noise: AudioBuffer | undefined
-  private ambience: AudioBufferSourceNode | undefined
+  private ambience: { source: AudioBufferSourceNode; gain: GainNode } | undefined
   private ambienceMode: 'wind' | 'fire' | null = null
   private muted = true
 
@@ -45,7 +45,12 @@ export class AudioManager {
   }
 
   private syncAmbience() {
-    this.ambience?.stop()
+    if (this.ambience && this.context) {
+      const now = this.context.currentTime
+      const { source, gain } = this.ambience
+      gain.gain.setTargetAtTime(0, now, .06)
+      source.stop(now + .24)
+    }
     this.ambience = undefined
     const mode = this.ambienceMode
     if (!mode || this.muted || !this.context || !this.noise || !this.master) return
@@ -57,10 +62,11 @@ export class AudioManager {
     filter.type = 'lowpass'
     filter.frequency.value = mode === 'wind' ? 170 : 420
     const gain = this.context.createGain()
-    gain.gain.value = mode === 'wind' ? 0.1 : 0.075
+    gain.gain.value = 0
+    gain.gain.setTargetAtTime(mode === 'wind' ? 0.1 : 0.075, this.context.currentTime, .075)
     source.connect(filter).connect(gain).connect(this.master)
     source.start()
-    this.ambience = source
+    this.ambience = { source, gain }
   }
 
   play(effect: Effect) {

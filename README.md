@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Mở địa chỉ Vite in ra trong terminal. Hai đoạn phim mặc định tắt tiếng. Quiz phát âm thanh từ lần chọn đáp án đầu tiên. Nút loa ghi nhớ lựa chọn giữa các cảnh.
+Mở địa chỉ Vite in ra trong terminal. Âm thanh mặc định bật. Nếu trình duyệt yêu cầu thao tác trước khi phát video có tiếng, bấm **Chạm để bắt đầu**. Nút loa giữ lựa chọn giữa các cảnh.
 
 ## Build và triển khai
 
