@@ -38,7 +38,7 @@ Thời gian, địa điểm, URL đăng ký, key visual và logo chính thức �
 
 ## Quyết định triển khai
 
-- Năm chặng dùng ảnh địa hình liên tục và cùng hệ tọa độ với BYTE và đốm lửa. BYTE có dáng đứng riêng với hai chân đặt trên tuyết, chuyển vào bảng 48 khung hình khi lấy đà và về dáng đứng khi hãm bước. Bảng chuyển động được dựng từ sprite trong kit, với nhịp vung tay, xoay vai, chuyển động balo và khăn. Camera giữ kích thước khung cảnh khi câu hỏi đổi. Có thể tạo lại bảng khung hình bằng `python scripts/render-byte-motion.py` với Pillow.
+- Năm chặng dùng ảnh địa hình liên tục và cùng hệ tọa độ với BYTE và đốm lửa. Bảng 80 khung hình từ cùng một sprite mô tả dáng đứng, lấy đà, chạy, nhảy và đặt chân dừng. Hai đầu khăn được chuyển động theo độ trễ riêng, dựng lên khi chạy và rũ xuống sau khi BYTE đứng lại. Camera giữ kích thước khung cảnh khi câu hỏi đổi. Có thể tạo lại bảng khung hình bằng `python scripts/render-byte-motion.py` với Pillow.
 - Sau câu 5 có một nhịp dừng ngắn cạnh đốm lửa. Đoạn phim cú twist tự phát sau nhịp này hoặc phát sớm khi bấm **Nhặt điện thoại**. Chữ trong MP4 được giữ nguyên. Khi video lỗi, màn hình dùng hai tranh có sẵn trong kit.
 - Video giữ hướng phù hợp với màn hình và khôi phục thời điểm phát khi đổi nguồn. Cảnh cú twist giữ trọn khung hình với nền mờ ở các tỷ lệ dễ cắt chữ. Chế độ giảm chuyển động cho phép chủ động phát hoặc bỏ qua phim.
 - Website chuẩn bị ảnh gameplay trong lúc mở đầu. Ảnh recap được tải khi mở từng chương. Mỗi cảnh chỉ tải MP4 phù hợp với hướng màn hình. Các MP4 gốc khoảng 6–9 MB mỗi bản.

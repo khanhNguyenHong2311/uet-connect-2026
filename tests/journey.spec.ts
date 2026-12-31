@@ -61,7 +61,7 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
 
   const character = page.getByTestId('byte-anchor')
   const startingPosition = await character.evaluate((node) => (node as HTMLElement).style.left)
-  await expect(character.locator('.byte-idle')).toHaveCSS('opacity', '1')
+  await expect(character.locator('.byte-stride')).toHaveCSS('background-position', '0% 0%')
   await page.getByRole('button', { name: '2 bit', exact: true }).click()
   await page.getByRole('button', { name: '4 bit', exact: true }).click()
   await expect(page.locator('.burst-wrong')).toHaveCount(1)
@@ -75,10 +75,9 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   await expect(page.getByRole('button', { name: '8 bit', exact: true })).toBeDisabled()
   await expect(page.locator('.burst-correct')).toHaveCount(1)
   await expect(character.locator('.byte-stride')).not.toHaveCSS('background-position', '0% 0%')
-  await expect(character.locator('.byte-idle')).toHaveCSS('opacity', '0')
+  await expect(character.locator('.byte-stride')).toHaveCSS('opacity', '1')
   await expectCompleted(page, 1)
   await expect(character.locator('.byte-stride')).toHaveCSS('background-position', '0% 0%')
-  await expect(character.locator('.byte-idle')).toHaveCSS('opacity', '1')
   expect(await character.evaluate((node) => (node as HTMLElement).style.left)).not.toBe(startingPosition)
 
   for (let i = 1; i < answers.length; i++) {

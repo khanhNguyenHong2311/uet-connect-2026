@@ -34,7 +34,7 @@ export function App() {
   useEffect(() => {
     if (scene !== 'intro') return
     const preload = window.setTimeout(() => {
-      for (const url of [assets.trail, assets.byteIdle, assets.byteStride, assets.goal]) {
+      for (const url of [assets.trail, assets.byteStride, assets.goal]) {
         const image = new Image()
         image.src = url
       }
