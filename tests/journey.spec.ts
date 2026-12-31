@@ -325,7 +325,7 @@ test('Video lỗi có ảnh dự phòng và tiếp tục được', async ({ pag
 
 test('Cú twist chọn đúng ba phiên bản video BYTE-Cream và giữ thời điểm phát', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1910, height: 1006 })
+  await page.setViewportSize({ width: 1919, height: 946 })
   await skipIntro(page)
   for (let i = 0; i < stageCount; i++) {
     await (await correctChoice(page)).click()
@@ -336,6 +336,7 @@ test('Cú twist chọn đúng ba phiên bản video BYTE-Cream và giữ thời 
   const video = page.locator('video')
   await expect(video).toHaveJSProperty('videoWidth', 1910)
   await expect(video).toHaveJSProperty('videoHeight', 1006)
+  await expect(video).toHaveCSS('object-fit', 'cover')
   await expect(video).toHaveJSProperty('paused', true)
   await video.evaluate((media) => { media.currentTime = 2 })
   await page.setViewportSize({ width: 1920, height: 1080 })
@@ -345,6 +346,7 @@ test('Cú twist chọn đúng ba phiên bản video BYTE-Cream và giữ thời 
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(video).toHaveJSProperty('videoWidth', 1080)
   await expect(video).toHaveJSProperty('videoHeight', 1920)
+  await expect(video).toHaveCSS('object-fit', 'cover')
   await expect.poll(() => video.evaluate((media) => media.currentTime)).toBeCloseTo(2, 1)
   await expect(video).toHaveJSProperty('paused', true)
   await page.getByRole('button', { name: 'Bỏ qua' }).click()
