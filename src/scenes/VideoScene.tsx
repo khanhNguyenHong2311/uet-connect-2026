@@ -26,7 +26,6 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
   const [status, setStatus] = useState<'loading' | 'playing' | 'paused' | 'blocked' | 'error'>('loading')
   const [time, setTime] = useState(0)
   const [duration, setDuration] = useState(8)
-  const [fallbackStep, setFallbackStep] = useState(0)
   const video = useRef<HTMLVideoElement>(null)
   const resumeTime = useRef(0)
   const wantsPlay = useRef(!reduced)
@@ -34,7 +33,7 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
   const intro = scene === 'intro'
   const introVariant = variant === 'tall' ? 'tall' : 'wide'
   const source = intro ? assets.intro[introVariant] : assets.twist[variant]
-  const poster = intro ? assets.introPoster[introVariant] : assets.phone
+  const poster = intro ? assets.introPoster[introVariant] : undefined
   const complete = useEffectEvent(onEnd)
 
   useSceneFocus(intro ? '#intro-title' : '#twist-title')
@@ -172,7 +171,6 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
   }
 
   function retry() {
-    setFallbackStep(0)
     setVariant(preferredVariant)
     wantsPlay.current = true
     setAttempt((value) => value + 1)
@@ -183,7 +181,7 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
       <div className="video-backdrop" style={{ backgroundImage: `url(${assets.trail})` }} />
       <video ref={video} className="cinematic-video" muted={muted} playsInline preload="auto" poster={poster} aria-label={intro ? 'BYTE tỉnh dậy giữa bão tuyết' : 'Chiếc điện thoại tan thành hạt sáng'} />
       {!intro && <h1 id="twist-title" className="sr-only" tabIndex={-1}>Chiếc điện thoại</h1>}
-      {status === 'error' && !intro && <img className="clip-fallback-image" src={fallbackStep ? assets.reaction : assets.phone} alt={fallbackStep ? 'BYTE nhìn hai bàn tay trống rỗng' : 'BYTE vui mừng ôm điện thoại'} />}
+      {status === 'error' && !intro && <img className="clip-fallback-image" src={assets.reaction} alt="BYTE nhìn hai bàn tay trống rỗng" />}
       <div className="cinematic-shade" aria-hidden="true" />
       <Masthead muted={muted} onToggleSound={onToggleSound}>
         <button type="button" className="pill-button" onClick={skip}>Bỏ qua <ArrowRight size={15} aria-hidden="true" /></button>
@@ -201,10 +199,10 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
       )}
       {status === 'error' && (
         <div className="video-message" role="status">
-          {intro ? <p>Đoạn phim chưa tải được.</p> : fallbackStep > 0 && <><strong>404 — iPhone Not Found.</strong><p>Nhưng đã tìm thấy những kỷ niệm vô giá.</p></>}
+          {intro ? <p>Đoạn phim chưa tải được.</p> : <><strong>404 — iPhone Not Found.</strong><p>Nhưng đã tìm thấy những kỷ niệm vô giá.</p></>}
           <div className="video-message-actions">
             <button type="button" className="pill-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" /> Thử lại</button>
-            <button type="button" className="light-button" onClick={() => intro || fallbackStep ? skip() : setFallbackStep(1)}>Tiếp tục <ArrowRight size={17} aria-hidden="true" /></button>
+            <button type="button" className="light-button" onClick={skip}>Tiếp tục <ArrowRight size={17} aria-hidden="true" /></button>
           </div>
         </div>
       )}

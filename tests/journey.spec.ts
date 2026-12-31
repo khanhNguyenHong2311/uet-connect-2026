@@ -316,8 +316,7 @@ test('Video lỗi có ảnh dự phòng và tiếp tục được', async ({ pag
   }
   await page.getByRole('button', { name: 'Nhặt điện thoại', exact: true }).click()
   await expectScene(page, 'twist')
-  await expect(page.getByAltText('BYTE vui mừng ôm điện thoại')).toBeVisible()
-  await page.getByRole('button', { name: 'Tiếp tục' }).click()
+  await expect(page.getByAltText('BYTE nhìn hai bàn tay trống rỗng')).toBeVisible()
   await expect(page.getByText('404 — iPhone Not Found.')).toBeVisible()
   await page.getByRole('button', { name: 'Tiếp tục' }).click()
   await expectScene(page, 'memories')
@@ -334,6 +333,7 @@ test('Cú twist chọn đúng ba phiên bản video BYTE-Cream và giữ thời 
   await page.getByRole('button', { name: 'Nhặt điện thoại', exact: true }).click()
   await expectScene(page, 'twist')
   const video = page.locator('video')
+  await expect(video).toHaveJSProperty('poster', '')
   await expect(video).toHaveJSProperty('videoWidth', 1910)
   await expect(video).toHaveJSProperty('videoHeight', 1006)
   await expect(video).toHaveCSS('object-fit', 'cover')
