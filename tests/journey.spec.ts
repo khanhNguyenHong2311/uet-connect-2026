@@ -76,6 +76,12 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   await expect(page.locator('.burst-correct')).toHaveCount(1)
   await expect(character.locator('.byte-stride')).not.toHaveCSS('background-position', '0% 0%')
   await expect(character.locator('.byte-stride')).toHaveCSS('opacity', '1')
+  const [scaleX, scaleY] = await character.locator(':scope > div').evaluate((node) => {
+    const transform = new DOMMatrixReadOnly(getComputedStyle(node).transform)
+    return [Math.hypot(transform.a, transform.b), Math.hypot(transform.c, transform.d)]
+  })
+  expect(scaleX).toBeCloseTo(1, 4)
+  expect(scaleY).toBeCloseTo(1, 4)
   await expectCompleted(page, 1)
   await expect(character.locator('.byte-stride')).toHaveCSS('background-position', '0% 0%')
   expect(await character.evaluate((node) => (node as HTMLElement).style.left)).not.toBe(startingPosition)

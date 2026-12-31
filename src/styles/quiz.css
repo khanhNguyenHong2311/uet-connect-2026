@@ -19,7 +19,7 @@
 .byte-anchor { z-index: 3; width: 14%; aspect-ratio: 3 / 2; transform: translate(-49%, -92%); pointer-events: none; }
 .byte-anchor > div {
   position: absolute; inset: 0; transform-origin: 50% 92%;
-  transform: rotate(var(--lean, 0deg)) scale(var(--stretch-x, 1), var(--stretch-y, 1));
+  transform: rotate(var(--lean, 0deg));
 }
 .byte-stride {
   position: absolute; inset: 0; background-repeat: no-repeat;

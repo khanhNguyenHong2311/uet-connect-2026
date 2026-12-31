@@ -16,7 +16,7 @@ const takeoffStart = runStart + runFrames
 const flightStart = takeoffStart + takeoffFrames
 const landingStart = flightStart + flightFrames
 const brakeStart = landingStart + landingFrames
-const restPose = { index: 0, lean: 0, stretch: 0 }
+const restPose = { index: 0, lean: 0 }
 type Pose = typeof restPose
 
 function smoothStep(value: number) {
@@ -67,8 +67,6 @@ export function useJourneyCamera(
       character.current.style.setProperty('--pose-x', `${pose.index % columns * 100 / (columns - 1)}%`)
       character.current.style.setProperty('--pose-y', `${Math.floor(pose.index / columns) * 100 / (rows - 1)}%`)
       character.current.style.setProperty('--lean', `${pose.lean}deg`)
-      character.current.style.setProperty('--stretch-x', String(1 - pose.stretch * 0.55))
-      character.current.style.setProperty('--stretch-y', String(1 + pose.stretch))
     }
     if (shadow.current) {
       shadow.current.style.left = `${x}%`
@@ -150,7 +148,7 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
     if (!reduced && progress < 0) {
       const crouch = smoothStep(elapsed / anticipation)
       callbacks.paint(stops[index], 0, {
-        index: motionStart + Math.round(4 * crouch), lean: 4 * crouch, stretch: -.04 * crouch,
+        index: motionStart + Math.round(4 * crouch), lean: 4 * crouch,
       })
     } else if (!reduced && progress >= 1) {
       const t = settleTime / settleDuration
@@ -158,7 +156,6 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
       callbacks.paint(destination, 0, {
         index: brakeStart + Math.round((brakeAtArrival + (1 - brakeAtArrival) * t) * (brakeFrames - 1)),
         lean: -2.2 * recoil,
-        stretch: -.018 * recoil,
       })
     } else if (!reduced) {
       const traveled = smoothStep(progress) * total
@@ -195,7 +192,6 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
       const runningLean = onBridge ? 8 : uphill ? 9 : 6
       const lean = (runningLean + (airborne ? 7 * Math.sin(2 * Math.PI * jumpProgress) : strideWave * 3)) * energy
         + 4 * (1 - launch) - 3 * Math.sin(Math.PI * braking)
-      const stretch = .045 * arc + bounce * .047 - .04 * (1 - launch)
       let poseIndex: number
       if (progress < startEnd) {
         poseIndex = motionStart + Math.round(4 + launch * (startFrames - 5))
@@ -221,7 +217,7 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
       callbacks.paint(
         [x0 + dx * fraction, groundY],
         arc * (jump?.height ?? 0) + terrainLift * leg.arcs[segment] + bounce,
-        { lean, stretch, index: poseIndex },
+        { lean, index: poseIndex },
       )
     }
     frame = requestAnimationFrame(tick)

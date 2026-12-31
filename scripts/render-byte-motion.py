@@ -1,10 +1,10 @@
 """Render BYTE as crisp frames by deforming a single standing sprite with Pillow."""
 
 from dataclasses import dataclass
-from math import exp, pi, sin
+from math import atan2, cos, exp, hypot, pi, sin, sqrt
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 
 ASSETS = Path(__file__).resolve().parents[1] / "src" / "assets"
@@ -16,6 +16,9 @@ TAKEOFF_FRAMES = 8
 FLIGHT_FRAMES = 16
 LANDING_FRAMES = 8
 BRAKE_FRAMES = 24
+HIP = (193, 192)
+KNEE = (197, 216)
+ANKLE = (196, 233)
 
 
 @dataclass(frozen=True)
@@ -26,7 +29,6 @@ class Pose:
     far_lift: float = 0
     swing: float = 0
     crouch: float = 0
-    spread: float = 0
     scarf_wave: float = 0
     scarf_phase: float = 0
 
@@ -80,31 +82,100 @@ def separate_scarf(sprite):
 
 def render_body(body, pose):
     def sample(x, y, width, height):
-        lower = min(1, max(0, (y - .70) / .16))
-        joint = min(1, max(0, (y - .67) / .17))
-        lower += (ease(joint) - lower) * pose.spread
-        # Follow the displaced paws during the leap so the feet keep their shape.
-        near = bump(
-            x, y, .49 + .43 * pose.near_x * pose.spread, .87 - .42 * pose.near_lift * pose.spread,
-            .081 + .018 * pose.spread, .19,
-        ) * lower
-        far = bump(
-            x, y, .591 + .43 * pose.far_x * pose.spread, .87 - .42 * pose.far_lift * pose.spread,
-            .074 + .018 * pose.spread, .19,
-        ) * lower
         near_wrist = bump(x, y, .529, .64, .069, .124)
         far_wrist = bump(x, y, .647, .632, .065, .115)
-        torso = bump(x, y, .523, .60, .178, .22) * (1 - lower)
+        torso = bump(x, y, .523, .68, .186, .20)
         head = bump(x, y, .548, .298, .216, .28)
 
-        dx = (near * pose.near_x + far * pose.far_x) * (1 - .24 * pose.spread)
-        dx += pose.swing * (.061 * near_wrist - .046 * far_wrist + .016 * head)
-        dy = (-near * pose.near_lift - far * pose.far_lift) * (1 - .13 * pose.spread)
-        dy += pose.swing * (.019 * near_wrist - .025 * far_wrist)
-        dy += pose.crouch * (.035 * torso + .035 * head)
+        dx = pose.swing * (.061 * near_wrist - .046 * far_wrist + .016 * head)
+        dy = pose.swing * (.019 * near_wrist - .025 * far_wrist)
+        dy += pose.crouch * (.021 * torso + .028 * head)
         return (x - dx) * width, (y - dy) * height
 
     return warp(body, sample)
+
+
+def cut(sprite, outline, feather=0):
+    factor = 3
+    width, height = sprite.size
+    mask = Image.new("L", (width * factor, height * factor))
+    ImageDraw.Draw(mask).polygon([(x * factor, y * factor) for x, y in outline], fill=255)
+    mask = mask.resize(sprite.size, Image.Resampling.LANCZOS)
+    if feather:
+        mask = mask.filter(ImageFilter.GaussianBlur(feather))
+    cutout = sprite.copy()
+    cutout.putalpha(ImageChops.multiply(sprite.getchannel("A"), mask))
+    return cutout
+
+
+def separate_legs(body):
+    # Trace the same near leg from the reference once. The far leg uses the same
+    # shapes in shadow, so the paw keeps its complete silhouette when uncovered.
+    fur = Image.new("L", body.size)
+    fur.putdata([
+        0 if blue > red * 1.12 and green > red * 1.08 else 255
+        for y in range(body.height)
+        for red, green, blue, _ in (body.getpixel((x, y)) for x in range(body.width))
+    ])
+    leg_source = body.copy()
+    leg_source.putalpha(ImageChops.multiply(body.getchannel("A"), fur.filter(ImageFilter.MinFilter(3))))
+    thigh = cut(leg_source, [
+        (172, 183), (205, 182), (219, 188), (220, 194), (217, 204), (216, 212),
+        (213, 218), (207, 223), (200, 225), (188, 224), (179, 220), (172, 213),
+    ], feather=1.8)
+    # Keep the lower leg and paw together. The toe and claws share one rigid transform.
+    lower_leg = cut(leg_source, [
+        (170, 207), (180, 201), (190, 198), (201, 199), (210, 203), (218, 208),
+        (217, 214), (214, 222), (214, 226), (219, 230), (221, 237), (221, 248), (167, 248),
+    ], feather=1.4)
+    torso = cut(body, [
+        (0, 0), (396, 0), (396, 197), (248, 197), (228, 202),
+        (207, 209), (189, 206), (176, 200), (174, 209), (0, 209),
+    ], feather=1.4)
+    near = (thigh, lower_leg)
+    far = tuple(ImageEnhance.Brightness(piece).enhance(.94) for piece in near)
+    return torso, near, far
+
+
+def rotate_at(sprite, anchor, target, angle):
+    c, s = cos(angle), sin(angle)
+    x, y = anchor
+    u, v = target
+    # Inverse rotation plus translation only: the transform has unit scale.
+    return sprite.transform(sprite.size, Image.Transform.AFFINE, (
+        c, s, x - c * u - s * v,
+        -s, c, y + s * u - c * v,
+    ), Image.Resampling.BICUBIC)
+
+
+def direction(start, end):
+    return atan2(end[1] - start[1], end[0] - start[0])
+
+
+def render_leg(canvas, pieces, step, lift, crouch, offset):
+    """Solve the knee from two fixed bone lengths, then place each rigid piece."""
+    upper = hypot(KNEE[0] - HIP[0], KNEE[1] - HIP[1])
+    lower = hypot(ANKLE[0] - KNEE[0], ANKLE[1] - KNEE[1])
+    hip = (HIP[0] + offset, HIP[1] + 5 * crouch)
+    ankle = (ANKLE[0] + offset + step * 235, ANKLE[1] - lift * 171)
+    dx, dy = ankle[0] - hip[0], ankle[1] - hip[1]
+    if lift == 0:
+        # Keep the planted paw on its baseline. Limit the stride if the target
+        # would require longer bones, instead of pulling the paw upward.
+        limit = sqrt(max(0, (upper + lower - .03) ** 2 - dy ** 2))
+        dx = max(-limit, min(limit, dx))
+    reach = hypot(dx, dy)
+    distance = max(abs(upper - lower) + .2, min(upper + lower - .03, reach))
+    ux, uy = dx / reach, dy / reach
+    ankle = (hip[0] + ux * distance, hip[1] + uy * distance)
+    along = (upper ** 2 - lower ** 2 + distance ** 2) / (2 * distance)
+    forward = sqrt(max(0, upper ** 2 - along ** 2))
+    knee = (hip[0] + ux * along + uy * forward, hip[1] + uy * along - ux * forward)
+    thigh_angle = direction(hip, knee) - direction(HIP, KNEE)
+    shin_angle = direction(knee, ankle) - direction(KNEE, ANKLE)
+    thigh, lower_leg = pieces
+    canvas.alpha_composite(rotate_at(lower_leg, KNEE, knee, shin_angle))
+    canvas.alpha_composite(rotate_at(thigh, HIP, hip, thigh_angle))
 
 
 def render_scarf(scarf, pose):
@@ -160,24 +231,24 @@ def frames():
     for i in range(RUN_FRAMES):
         yield run(i / RUN_FRAMES)
 
-    push = Pose(near_x=-.076, far_x=.082, far_lift=.11, swing=.72, crouch=-.24, spread=1, scarf_wave=.72, scarf_phase=1.1)
-    reach = Pose(near_x=-.082, near_lift=.112, far_x=.116, far_lift=.023, swing=.58, spread=1, scarf_wave=.76, scarf_phase=2.9)
-    contact = Pose(near_x=-.056, near_lift=.083, far_x=.078, swing=.35, crouch=.13, spread=1, scarf_wave=.72, scarf_phase=3.9)
+    push = Pose(near_x=-.076, far_x=.082, far_lift=.11, swing=.72, crouch=-.24, scarf_wave=.72, scarf_phase=1.1)
+    reach = Pose(near_x=-.082, near_lift=.112, far_x=.116, far_lift=.023, swing=.58, scarf_wave=.76, scarf_phase=2.9)
+    contact = Pose(near_x=-.056, near_lift=.083, far_x=.078, swing=.35, crouch=.13, scarf_wave=.72, scarf_phase=3.9)
     yield from sequence(TAKEOFF_FRAMES, [
         (0, run(0)),
-        (.46, Pose(near_x=-.021, far_x=.014, far_lift=.026, swing=-.21, crouch=.84, spread=.64, scarf_wave=.57, scarf_phase=.5)),
+        (.46, Pose(near_x=-.021, far_x=.014, far_lift=.026, swing=-.21, crouch=.84, scarf_wave=.57, scarf_phase=.5)),
         (1, push),
     ])
     yield from sequence(FLIGHT_FRAMES, [
         (0, push),
-        (.34, Pose(near_x=-.105, near_lift=.056, far_x=.103, far_lift=.105, swing=.61, crouch=-.27, spread=1, scarf_wave=.83, scarf_phase=2)),
+        (.34, Pose(near_x=-.105, near_lift=.056, far_x=.103, far_lift=.105, swing=.61, crouch=-.27, scarf_wave=.83, scarf_phase=2)),
         (.73, reach),
         (1, contact),
     ])
     yield from sequence(LANDING_FRAMES, [
         (0, contact),
-        (.34, Pose(near_x=-.049, near_lift=.059, far_x=.041, swing=.16, crouch=.94, spread=.76, scarf_wave=.65, scarf_phase=4.7)),
-        (.62, Pose(near_x=.023, near_lift=.038, far_x=-.019, swing=-.28, crouch=.28, spread=.30, scarf_wave=.66, scarf_phase=5.4)),
+        (.34, Pose(near_x=-.049, near_lift=.059, far_x=.041, swing=.16, crouch=.94, scarf_wave=.65, scarf_phase=4.7)),
+        (.62, Pose(near_x=.023, near_lift=.038, far_x=-.019, swing=-.28, crouch=.28, scarf_wave=.66, scarf_phase=5.4)),
         (1, Pose(near_lift=.11, scarf_wave=.65, scarf_phase=2 * pi)),
     ])
 
@@ -200,12 +271,15 @@ def frames():
 def main():
     standing = Image.open(ASSETS / "byte-idle.webp").convert("RGBA").resize(FRAME_SIZE, Image.Resampling.LANCZOS)
     body, scarf = separate_scarf(standing)
+    torso, near, far = separate_legs(body)
     width, height = FRAME_SIZE
     poses = list(frames())
     atlas = Image.new("RGBA", (width * COLUMNS, height * ((len(poses) + COLUMNS - 1) // COLUMNS)))
     for index, pose in enumerate(poses):
         frame = render_scarf(scarf, pose)
-        frame.alpha_composite(render_body(body, pose))
+        render_leg(frame, far, pose.far_x, pose.far_lift, pose.crouch, 24)
+        render_leg(frame, near, pose.near_x, pose.near_lift, pose.crouch, 0)
+        frame.alpha_composite(render_body(torso, pose))
         atlas.paste(frame, (index % COLUMNS * width, index // COLUMNS * height))
     atlas.save(ASSETS / "byte-stride.webp", quality=87, method=5)
 
