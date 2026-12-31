@@ -1,0 +1,35 @@
+<!doctype html><html lang="vi"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>BYTE • Đường qua thung lũng</title>
+<style>
+body{margin:0;color:#102e51;text-align:center;font:16px system-ui;background:#fff}
+#frame{overflow:hidden}#scene{position:relative;width:max(100%,850px);aspect-ratio:1672/941;background:url(trail.png) center/100% 100%}
+img{position:absolute;pointer-events:none}
+#cub{width:14%;transform:translate(-49%,-92%)}#fire{width:11%;transform:translate(-50%,-92%)}
+footer{position:relative;margin-top:max(-15vw,-155px);padding:8px}
+button{border:1px solid #8bb9db;border-radius:30px;background:white;padding:12px 18px;font:inherit;color:inherit;margin:4px}
+#next{background:#123c68;color:white}
+button:disabled{opacity:.5}
+@media(max-width:850px){footer{margin-top:-130px}}
+</style>
+<div id="frame"><div id="scene"><img src="goal.png" id="fire" alt="Điện thoại cạnh lửa"><img id="cub" src="byte.png" alt="BYTE"></div></div>
+<footer><b id="statusText" aria-live="polite"></b><p><button id="reset">Về đầu</button><button id="next">Qua chặng tiếp →</button></p></footer>
+<script src="route.js"></script><script>
+const el=id=>document.getElementById(id),box=el('frame'),cub=el('cub'),r=window.route
+let i=0,pos=r.stops[0]
+function place(e,[x,y]){e.style.left=x+'%';e.style.top=y+'%'}
+function show(p){pos=p;place(cub,p);box.scrollLeft=el('scene').clientWidth*p[0]/100-box.clientWidth*.36}
+function render(){show(r.stops[i]);el('statusText').textContent=i===5?'BYTE đã đến đích!':'Đã vượt '+i+' / 5 chặng';el('next').disabled=i===5;el('reset').disabled=false}
+function advance(){
+ if(i>=5||el('next').disabled)return
+ const path=[r.stops[i],...r.paths[i],r.stops[i+1]],start=performance.now()
+ el('next').disabled=el('reset').disabled=true
+ function step(t){
+ let f=Math.max(0,(t-start)/1150)
+ if(f>=1||matchMedia('(prefers-reduced-motion: reduce)').matches){i++;render();return}
+ const v=f*(path.length-1),k=Math.floor(v),a=v-k
+ let [x,y]=path[k].map((n,j)=>n+(path[k+1][j]-n)*a)
+ show([x,y-(i===2?3.5:0.75)*Math.sin(a*Math.PI)])
+ requestAnimationFrame(step)}
+ requestAnimationFrame(step)}
+place(el('fire'),r.goal);render()
+el('next').onclick=advance;el('reset').onclick=()=>{i=0;render()};onresize=()=>show(pos)
+</script></html>
