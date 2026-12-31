@@ -78,7 +78,6 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
         setCompleted(completed + 1)
         setCorrect(null)
         setMisses(0)
-        setShake(0)
         cancelMove.current?.()
         cancelMove.current = undefined
       },
@@ -107,9 +106,10 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
             {arrived && <button type="button" className="goal-hit" tabIndex={-1} onClick={onEnd} aria-label="Nhặt điện thoại cạnh đống lửa" />}
           </div>
           <div className="byte-shadow" ref={shadow} />
-          <div className="byte-anchor" ref={character} data-testid="byte-anchor">
-            <img key={shake} className={shake ? 'byte-shiver' : ''} src={assets.byte} alt="Gấu trắng BYTE đeo khăn đỏ và balo bo mạch" draggable={false} />
-            <div className="byte-stride" style={{ backgroundImage: `url(${assets.byteStride})` }} aria-hidden="true" />
+          <div className="byte-anchor" ref={character} data-testid="byte-anchor" role="img" aria-label="Gấu trắng BYTE đeo khăn đỏ và balo bo mạch">
+            <div key={shake} className={shake ? 'byte-shiver' : undefined}>
+              <div className="byte-stride" style={{ backgroundImage: `url(${assets.byteStride})` }} />
+            </div>
           </div>
         </div>
         <div className="journey-mist" aria-hidden="true" />

@@ -181,7 +181,7 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
           <h1 id="intro-title" tabIndex={-1}>Hành trình tìm lại<br /><em>hơi ấm.</em></h1>
         </div>
       )}
-      {status === 'blocked' && (
+      {(status === 'blocked' || (intro && status === 'paused' && !wantsPlay.current)) && (
         <div className="video-message">
           <button type="button" className="light-button" onClick={togglePlayback}><Play size={19} aria-hidden="true" /> {intro ? 'Chạm để bắt đầu' : 'Phát đoạn phim'}</button>
         </div>
@@ -197,7 +197,7 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
       )}
       <div className="video-footer">
         <span className="video-label">{intro ? 'Mở đầu' : 'Chiếc điện thoại'}</span>
-        {status !== 'error' && (
+        {!intro && status !== 'error' && (
           <button type="button" className="icon-button playback" onClick={togglePlayback} aria-label={status === 'playing' ? 'Tạm dừng đoạn phim' : 'Phát đoạn phim'}>
             {status === 'playing' ? <Pause size={18} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
           </button>

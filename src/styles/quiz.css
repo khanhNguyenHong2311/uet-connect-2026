@@ -1,7 +1,7 @@
-.quiz-scene { background: #f7fbfe; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.quiz-scene { background: #f7fbfe; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-anchor: none; }
 .journey-frame {
-  position: relative; overflow: hidden; isolation: isolate; flex: 1 0 auto;
-  height: 64vh; height: 64dvh; min-height: 300px;
+  position: relative; overflow: hidden; isolation: isolate; flex: none;
+  height: 69vh; height: 69dvh; min-height: 300px;
   background: linear-gradient(180deg, #e2f1fa 0%, #bbdff6 28%, #b2d9f1 49%, #e6f1fb 78%, #f7fbfe 100%);
 }
 .journey-world { position: absolute; left: 0; aspect-ratio: 1672 / 941; width: 100%; transform: translate3d(var(--camera-x, 0px), 0, 0); will-change: transform; }
@@ -16,14 +16,13 @@
 .journey-caption .eyebrow { color: #234762; background: #f2f9fbb8; border: 1px solid #224a6b23; border-radius: 100px; padding: 5px 9px; }
 .journey-caption p { font: 510 clamp(23px, 3.3vw, 50px)/1 var(--serif); letter-spacing: -.045em; margin-top: 7px; text-shadow: 0 1px 14px #eaf7ff9c; }
 .byte-anchor, .goal-item, .byte-shadow, .fire-aura { position: absolute; }
-.byte-anchor { z-index: 3; width: 14%; transform: translate(-49%, -92%); pointer-events: none; }
-.byte-anchor img { width: 100%; transform-origin: 50% 92%; rotate: var(--lean, 0deg); }
+.byte-anchor { z-index: 3; width: 14%; aspect-ratio: 3 / 2; transform: translate(-49%, -92%); pointer-events: none; }
+.byte-anchor > div { position: absolute; inset: 0; transform-origin: 50% 92%; }
 .byte-stride {
-  position: absolute; inset: 0; opacity: var(--stride-visible, 0); background-repeat: no-repeat;
-  background-size: 400% 300%; background-position: var(--stride-x, 0%) var(--stride-y, 0%);
+  position: absolute; inset: 0; background-repeat: no-repeat;
+  background-size: 800% 600%; background-position: var(--pose-x, 0%) var(--pose-y, 0%);
   transform-origin: 50% 92%; transform: rotate(var(--lean, 0deg)) scale(var(--stretch-x, 1), var(--stretch-y, 1));
 }
-.byte-anchor img { opacity: calc(1 - var(--stride-visible, 0)); }
 .byte-shiver { animation: shiver 390ms ease-in-out; }
 @keyframes shiver { 20%, 60% { translate: -4px 1px; rotate: -5deg; } 40%, 80% { translate: 4px 0; rotate: 4deg; } }
 .byte-shadow { z-index: 2; width: 4%; height: 1.4%; transform: translate(-48%,-36%); background: #17365379; border-radius: 50%; filter: blur(4px); }
@@ -70,12 +69,12 @@
 .arrival { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .arrival h1 { margin: 0; }
 @media (max-width: 780px) {
-  .journey-frame { height: 60vh; height: 60dvh; }
+  .journey-frame { height: min(65vh, calc(100vh - 277px)); height: min(65dvh, calc(100dvh - 277px)); }
   .quiz-content h1 { margin-bottom: 13px; }
   .choices { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
 }
 @media (max-width: 480px) {
-  .journey-frame { height: 59vh; height: 59dvh; min-height: 270px; }
+  .journey-frame { min-height: 250px; }
   .journey-caption p { font-size: clamp(23px, 6vw, 29px); }
   .quiz-panel { padding-top: 4px; }
   .choice { font-size: 13px; padding-inline: 7px; gap: 7px; }
@@ -83,7 +82,7 @@
 }
 @media (orientation: landscape) and (max-height: 540px) {
   .quiz-scene { display: grid; grid-template-columns: 56% 44%; }
-  .journey-frame { height: 100%; min-height: 100vh; min-height: 100dvh; }
+  .journey-frame { height: 100vh; height: 100dvh; min-height: 0; }
   .journey-caption p { font-size: clamp(21px, 3.4vw, 31px); }
   .quiz-panel { align-items: center; padding: var(--top) var(--right) var(--bottom) 14px; }
   .quiz-content h1 { font-size: clamp(21px, 6vh, 32px); }
