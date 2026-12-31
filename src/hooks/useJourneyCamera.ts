@@ -7,7 +7,7 @@ const rows = 6
 const runFrames = 24
 const jumpFrames = 12
 const settleFrames = 12
-const restPose = { index: 0, lean: 0, stretch: 0 }
+const restPose = { index: 0, lean: 0, stretch: 0, idle: 1 }
 type Pose = typeof restPose
 
 function smoothStep(value: number) {
@@ -25,6 +25,16 @@ function cameraOffset(value: number, max: number) {
   if (value < edge) return soften(value)
   if (value > max - edge) return max - soften(max - value)
   return value
+}
+
+function groundSlopes(points: readonly Point[]) {
+  const grades = points.slice(1).map(([x, y], i) => (y - points[i][1]) / (x - points[i][0]))
+  return points.map((_, i) => {
+    if (i === 0 || i === points.length - 1) return 0
+    const before = grades[i - 1]
+    const after = grades[i]
+    return before * after > 0 ? 2 * before * after / (before + after) : 0
+  })
 }
 
 export function useJourneyCamera(
@@ -50,6 +60,7 @@ export function useJourneyCamera(
       character.current.style.setProperty('--lean', `${pose.lean}deg`)
       character.current.style.setProperty('--stretch-x', String(1 - pose.stretch * 0.55))
       character.current.style.setProperty('--stretch-y', String(1 + pose.stretch))
+      character.current.style.setProperty('--idle-mix', String(pose.idle))
     }
     if (shadow.current) {
       shadow.current.style.left = `${x}%`
@@ -92,6 +103,7 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
 }) {
   const leg = legs[index]
   const points = [stops[index], ...leg.waypoints, stops[index + 1]]
+  const slopes = groundSlopes(points)
   const distances = points.slice(1).map(([x, y], i) => (
     Math.hypot(x - points[i][0], (y - points[i][1]) / imageRatio)
   ))
@@ -104,7 +116,7 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
   let elapsed = 0
   let lastStep = -1
   const anticipation = 145
-  const settleDuration = 310
+  const settleDuration = 270
   const destination = stops[index + 1]
 
   function tick(timestamp: number) {
@@ -118,15 +130,16 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
       return
     }
     if (!reduced && progress < 0) {
-      const crouch = Math.sin(Math.PI * elapsed / anticipation)
-      callbacks.paint(stops[index], 0, { index: 0, lean: 5 * crouch, stretch: -.075 * crouch })
+      const crouch = smoothStep(elapsed / anticipation)
+      callbacks.paint(stops[index], 0, { ...restPose, lean: 5 * crouch, stretch: -.055 * crouch })
     } else if (!reduced && progress >= 1) {
       const t = settleTime / settleDuration
-      const recoil = Math.sin(t * 2 * Math.PI) * (1 - t) ** 2
+      const recoil = Math.sin(t * Math.PI) * (1 - t)
       callbacks.paint(destination, 0, {
         index: runFrames + jumpFrames + Math.round(t * (settleFrames - 1)),
-        lean: -5 * recoil,
-        stretch: -.055 * recoil,
+        lean: 2.5 * recoil,
+        stretch: -.038 * recoil,
+        idle: .65 + .35 * smoothStep(t / .76),
       })
     } else if (!reduced) {
       const eased = smoothStep(progress)
@@ -148,19 +161,24 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
 
       const arc = Math.sin(Math.PI * fraction) ** 2
       const strideWave = Math.sin(gait * 2 * Math.PI)
-      const energy = smoothStep(progress / .13) * smoothStep((1 - progress) / .17)
+      const launch = smoothStep(progress / .15)
+      const braking = smoothStep((progress - .86) / .14)
+      const energy = launch * (1 - braking)
       const bounce = leaping ? 0 : strideWave ** 2 * (onBridge ? .87 : .68) * energy
-      const lean = leaping
-        ? 12 * Math.sin(2 * Math.PI * fraction) * energy
-        : ((onBridge ? 9 : uphill ? 11 : 5) + 4 * strideWave) * energy
-      const stretch = leaping ? .085 * arc : (-.05 + bounce * .15) * energy
+      const lean = (leaping ? 12 * Math.sin(2 * Math.PI * fraction) : (onBridge ? 9 : uphill ? 11 : 5) + 4 * strideWave)
+        * energy + 5 * (1 - launch)
+      const stretch = (leaping ? .085 * arc : -.05 + bounce * .15) * energy - .055 * (1 - launch)
       const poseIndex = leaping
         ? runFrames + Math.round(fraction * (jumpFrames - 1))
         : Math.round(gait * runFrames) % runFrames
+      const dx = x1 - x0
+      const tangentWeight = fraction * (1 - fraction) * dx
+      const groundY = y0 + (y1 - y0) * smoothStep(fraction)
+        + tangentWeight * ((1 - fraction) * slopes[segment] - fraction * slopes[segment + 1])
       callbacks.paint(
-        [x0 + (x1 - x0) * fraction, y0 + (y1 - y0) * smoothStep(fraction)],
+        [x0 + dx * fraction, groundY],
         arc * leg.arcs[segment] + bounce,
-        { lean, stretch, index: poseIndex },
+        { lean, stretch, index: poseIndex, idle: 1 - launch + .65 * braking },
       )
     }
     frame = requestAnimationFrame(tick)

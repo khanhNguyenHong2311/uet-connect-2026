@@ -110,6 +110,7 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
           <div className="byte-anchor" ref={character} data-testid="byte-anchor" role="img" aria-label="Gấu trắng BYTE đeo khăn đỏ và balo bo mạch">
             <div key={shake} className={shake ? 'byte-shiver' : undefined}>
               <div className="byte-stride" style={{ backgroundImage: `url(${assets.byteStride})` }} />
+              <img className="byte-idle" src={assets.byteIdle} alt="" draggable={false} />
             </div>
           </div>
         </div>

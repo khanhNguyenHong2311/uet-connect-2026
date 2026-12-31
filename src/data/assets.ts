@@ -1,4 +1,5 @@
 import trail from '../assets/trail.webp'
+import byteIdle from '../assets/byte-idle.webp'
 import byteStride from '../assets/byte-stride.webp'
 import goal from '../assets/goal.webp'
 import phone from '../assets/phone.webp'
@@ -11,7 +12,7 @@ import twistWide from '../../BYTE-AI-kit/video/BYTE-02-wide.mp4'
 import twistTall from '../../BYTE-AI-kit/video/BYTE-02-tall.mp4'
 
 export const assets = {
-  trail, byteStride, goal, phone, reaction,
+  trail, byteIdle, byteStride, goal, phone, reaction,
   introPoster: { wide: posterWide, tall: posterTall },
   intro: { wide: introWide, tall: introTall },
   twist: { wide: twistWide, tall: twistTall },
