@@ -160,8 +160,26 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
     await expect.poll(() => frame.evaluate((node) => node.clientWidth)).toBe(390)
     const stageHeight = await frame.evaluate((node) => node.clientHeight)
     const panelHeight = await page.locator('.quiz-body').evaluate((node) => node.clientHeight)
+    const liftSamples = i === 2 ? await page.evaluateHandle(() => {
+      const samples: number[] = []
+      const character = document.querySelector<HTMLElement>('.byte-anchor')!
+      const shadow = document.querySelector<HTMLElement>('.byte-shadow')!
+      const progress = document.querySelector('.leg-progress')!
+      function sample() {
+        samples.push(parseFloat(shadow.style.top) - parseFloat(character.style.top))
+        if (progress.getAttribute('aria-valuenow') === '2') requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+      return samples
+    }) : null
     await page.locator('.choice').nth(answers[i] - 1).tap()
     await expectCompleted(page, i + 1)
+    if (liftSamples) {
+      const samples = await liftSamples.jsonValue()
+      await liftSamples.dispose()
+      expect(Math.max(...samples)).toBeGreaterThan(5)
+      expect(samples.filter((lift, frame) => lift > 1 && (samples[frame - 1] ?? 0) <= 1)).toHaveLength(1)
+    }
     expect(await frame.evaluate((node) => node.clientHeight)).toBe(stageHeight)
     if (i === answers.length - 1) {
       expect(await page.locator('.quiz-body').evaluate((node) => node.clientHeight)).toBe(panelHeight)

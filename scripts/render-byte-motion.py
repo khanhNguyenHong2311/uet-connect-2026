@@ -12,7 +12,9 @@ COLUMNS = 8
 FRAME_SIZE = (396, 264)
 START_FRAMES = 15
 RUN_FRAMES = 24
-JUMP_FRAMES = 16
+TAKEOFF_FRAMES = 8
+FLIGHT_FRAMES = 16
+LANDING_FRAMES = 8
 BRAKE_FRAMES = 24
 
 
@@ -24,7 +26,7 @@ class Pose:
     far_lift: float = 0
     swing: float = 0
     crouch: float = 0
-    scarf_drop: float = 1
+    spread: float = 0
     scarf_wave: float = 0
     scarf_phase: float = 0
 
@@ -79,16 +81,25 @@ def separate_scarf(sprite):
 def render_body(body, pose):
     def sample(x, y, width, height):
         lower = min(1, max(0, (y - .70) / .16))
-        near = bump(x, y, .49, .87, .081, .19) * lower
-        far = bump(x, y, .591, .87, .074, .19) * lower
+        joint = min(1, max(0, (y - .67) / .17))
+        lower += (ease(joint) - lower) * pose.spread
+        # Follow the displaced paws during the leap so the feet keep their shape.
+        near = bump(
+            x, y, .49 + .43 * pose.near_x * pose.spread, .87 - .42 * pose.near_lift * pose.spread,
+            .081 + .018 * pose.spread, .19,
+        ) * lower
+        far = bump(
+            x, y, .591 + .43 * pose.far_x * pose.spread, .87 - .42 * pose.far_lift * pose.spread,
+            .074 + .018 * pose.spread, .19,
+        ) * lower
         near_wrist = bump(x, y, .529, .64, .069, .124)
         far_wrist = bump(x, y, .647, .632, .065, .115)
         torso = bump(x, y, .523, .60, .178, .22) * (1 - lower)
         head = bump(x, y, .548, .298, .216, .28)
 
-        dx = near * pose.near_x + far * pose.far_x
+        dx = (near * pose.near_x + far * pose.far_x) * (1 - .24 * pose.spread)
         dx += pose.swing * (.061 * near_wrist - .046 * far_wrist + .016 * head)
-        dy = -near * pose.near_lift - far * pose.far_lift
+        dy = (-near * pose.near_lift - far * pose.far_lift) * (1 - .13 * pose.spread)
         dy += pose.swing * (.019 * near_wrist - .025 * far_wrist)
         dy += pose.crouch * (.035 * torso + .035 * head)
         return (x - dx) * width, (y - dy) * height
@@ -99,13 +110,12 @@ def render_body(body, pose):
 def render_scarf(scarf, pose):
     def sample(x, y, width, height):
         pivot = .442
-        # The free end tucks in as it falls, while the point inside the knot holds still.
-        source_x = pivot + (x - pivot) / (1 - .56 * pose.scarf_drop) if x < pivot else x
+        # Keep the ends extended. The wave tapers to zero at the knot.
+        source_x = pivot + (x - pivot) / (1 + .024 * pose.scarf_wave * sin(pose.scarf_phase)) if x < pivot else x
         length = max(0, (pivot - source_x) / .31)
         lag = sin(pose.scarf_phase - 2.8 * length)
-        drop = .34 * pose.scarf_drop * length ** 1.55
-        flutter = .075 * pose.scarf_wave * length * lag
-        return source_x * width, (y - drop - flutter) * height
+        flutter = .038 * pose.scarf_wave * length * lag
+        return source_x * width, (y - flutter) * height
 
     return warp(scarf, sample)
 
@@ -118,8 +128,21 @@ def run(t):
         near_x=.082 * stroke, near_lift=.11 * max(0, sin(phase + pi / 2)),
         far_x=-.077 * stroke, far_lift=.10 * max(0, -sin(phase + pi / 2)),
         swing=-stroke, crouch=.18 * sin(2 * phase),
-        scarf_drop=.08, scarf_wave=.65, scarf_phase=2 * phase,
+        scarf_wave=.65, scarf_phase=2 * phase,
     )
+
+
+def between(a, b, t):
+    return Pose(*(a_value + (b_value - a_value) * t for a_value, b_value in zip(vars(a).values(), vars(b).values())))
+
+
+def sequence(count, keys):
+    for frame in range(count):
+        t = frame / (count - 1)
+        for (start, a), (end, b) in zip(keys, keys[1:]):
+            if t <= end:
+                yield between(a, b, ease((t - start) / (end - start)))
+                break
 
 
 def frames():
@@ -131,24 +154,32 @@ def frames():
         yield Pose(
             near_x=.032 * sin(pi * t), near_lift=.11 * rise,
             swing=.48 * sin(pi * t), crouch=.65 * sin(pi * t),
-            scarf_drop=1 - .92 * ease(t ** 1.5),
             scarf_wave=.65 * rise, scarf_phase=-2.1 * (1 - t),
         )
 
     for i in range(RUN_FRAMES):
         yield run(i / RUN_FRAMES)
 
-    for i in range(JUMP_FRAMES):
-        t = i / (JUMP_FRAMES - 1)
-        airborne = sin(pi * t)
-        reach = sin(2 * pi * t)
-        yield Pose(
-            near_x=.072 * reach, near_lift=.11 * (1 - airborne) + .087 * airborne,
-            far_x=-.048 * reach, far_lift=.093 * airborne,
-            swing=.78 * reach, crouch=-.35 * airborne,
-            scarf_drop=.08 + .11 * airborne,
-            scarf_wave=.65 + .25 * airborne, scarf_phase=4 * pi * t,
-        )
+    push = Pose(near_x=-.076, far_x=.082, far_lift=.11, swing=.72, crouch=-.24, spread=1, scarf_wave=.72, scarf_phase=1.1)
+    reach = Pose(near_x=-.082, near_lift=.112, far_x=.116, far_lift=.023, swing=.58, spread=1, scarf_wave=.76, scarf_phase=2.9)
+    contact = Pose(near_x=-.056, near_lift=.083, far_x=.078, swing=.35, crouch=.13, spread=1, scarf_wave=.72, scarf_phase=3.9)
+    yield from sequence(TAKEOFF_FRAMES, [
+        (0, run(0)),
+        (.46, Pose(near_x=-.021, far_x=.014, far_lift=.026, swing=-.21, crouch=.84, spread=.64, scarf_wave=.57, scarf_phase=.5)),
+        (1, push),
+    ])
+    yield from sequence(FLIGHT_FRAMES, [
+        (0, push),
+        (.34, Pose(near_x=-.105, near_lift=.056, far_x=.103, far_lift=.105, swing=.61, crouch=-.27, spread=1, scarf_wave=.83, scarf_phase=2)),
+        (.73, reach),
+        (1, contact),
+    ])
+    yield from sequence(LANDING_FRAMES, [
+        (0, contact),
+        (.34, Pose(near_x=-.049, near_lift=.059, far_x=.041, swing=.16, crouch=.94, spread=.76, scarf_wave=.65, scarf_phase=4.7)),
+        (.62, Pose(near_x=.023, near_lift=.038, far_x=-.019, swing=-.28, crouch=.28, spread=.30, scarf_wave=.66, scarf_phase=5.4)),
+        (1, Pose(near_lift=.11, scarf_wave=.65, scarf_phase=2 * pi)),
+    ])
 
     for i in range(BRAKE_FRAMES):
         t = i / (BRAKE_FRAMES - 1)
@@ -156,16 +187,13 @@ def frames():
         plant = ease(min(1, t / .40))
         close = ease(max(0, (t - .38) / .40))
         trail_lift = sin(pi * max(0, min(1, (t - .28) / .50)))
-        settle = ease(t ** 1.35)
-        rebound = sin(4 * pi * t) * t * (1 - t) ** 2
         yield Pose(
             near_x=.076 * sin(pi * plant) + .028 * plant * (1 - close),
             near_lift=.11 * (1 - plant),
             far_x=-.045 * plant * (1 - close), far_lift=.07 * trail_lift,
             swing=.66 * sin(2 * pi * t) * (1 - t),
             crouch=.61 * sin(pi * plant) + .34 * trail_lift,
-            scarf_drop=.08 + .92 * settle + .34 * rebound,
-            scarf_wave=.65 * (1 - t), scarf_phase=3 * pi * t,
+            scarf_wave=.65 * (1 - t), scarf_phase=2 * pi * t,
         )
 
 

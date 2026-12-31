@@ -3,15 +3,19 @@ import { legs, stops, type Point } from '../data/checkpoints'
 
 const imageRatio = 1672 / 941
 const columns = 8
-const rows = 10
+const rows = 12
 const startFrames = 15
 const runFrames = 24
-const jumpFrames = 16
+const takeoffFrames = 8
+const flightFrames = 16
+const landingFrames = 8
 const brakeFrames = 24
 const motionStart = 1
 const runStart = motionStart + startFrames
-const jumpStart = runStart + runFrames
-const brakeStart = jumpStart + jumpFrames
+const takeoffStart = runStart + runFrames
+const flightStart = takeoffStart + takeoffFrames
+const landingStart = flightStart + flightFrames
+const brakeStart = landingStart + landingFrames
 const restPose = { index: 0, lean: 0, stretch: 0 }
 type Pose = typeof restPose
 
@@ -112,7 +116,11 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
     Math.hypot(x - points[i][0], (y - points[i][1]) / imageRatio)
   ))
   const total = distances.reduce((sum, length) => sum + length, 0)
-  const leaping = index === 2
+  const jump = leg.jump && {
+    from: distances.slice(0, leg.jump.segment).reduce((sum, length) => sum + length, 0),
+    length: distances[leg.jump.segment],
+    height: leg.jump.height,
+  }
   const onBridge = index === 3
   const uphill = index === 1 || index === 4
   let frame = 0
@@ -165,30 +173,27 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
       const [x1, y1] = points[segment + 1]
       const running = progress >= startEnd && progress < brakeBegin
       const gait = (traveled - runningFrom) / (runningUntil - runningFrom) * cycles
-      const segmentStart = traveled - distance
-      const jumpFrom = Math.max(segmentStart, runningFrom)
-      const jumpUntil = Math.min(segmentStart + distances[segment], runningUntil)
-      const jumping = running && leaping
-      const jump = jumping ? (traveled - jumpFrom) / (jumpUntil - jumpFrom) : 0
-      const footfall = jumping ? segment + Number(jump >= .92) - 1 : Math.floor(gait * 2)
-      if (running && footfall !== lastStep) {
+      const jumpProgress = jump ? (traveled - jump.from) / jump.length : 0
+      const airborne = Boolean(jump && jumpProgress >= 0 && jumpProgress < 1)
+      const footfall = jump ? (jumpProgress >= 1 ? 1 : jumpProgress >= 0 ? 0 : -1) : Math.floor(gait * 2)
+      if (running && footfall > lastStep) {
         callbacks.step()
         lastStep = footfall
       }
 
       const launch = smoothStep(progress / startEnd)
       const braking = smoothStep((progress - brakeBegin) / (1 - brakeBegin))
-      if (braking >= .51 && lastStep !== -2) {
+      if (!jump && braking >= .51 && lastStep !== -2) {
         callbacks.step()
         lastStep = -2
       }
       const energy = launch * (1 - braking)
-      const strideWave = running ? Math.sin(2 * Math.PI * gait) : 0
-      const arc = jumping ? Math.sin(Math.PI * jump) ** 2 : 0
-      const bounce = jumping ? 0 : strideWave ** 2 * .56 * energy
-      const terrainLift = leaping ? 0 : Math.sin(Math.PI * fraction) ** 2 * energy
+      const strideWave = running && !jump ? Math.sin(2 * Math.PI * gait) : 0
+      const arc = airborne ? 4 * jumpProgress * (1 - jumpProgress) : 0
+      const bounce = strideWave ** 2 * .56 * energy
+      const terrainLift = airborne ? 0 : Math.sin(Math.PI * fraction) ** 2 * energy
       const runningLean = onBridge ? 8 : uphill ? 9 : 6
-      const lean = (runningLean + (jumping ? 8 * Math.sin(2 * Math.PI * jump) : strideWave * 3)) * energy
+      const lean = (runningLean + (airborne ? 7 * Math.sin(2 * Math.PI * jumpProgress) : strideWave * 3)) * energy
         + 4 * (1 - launch) - 3 * Math.sin(Math.PI * braking)
       const stretch = .045 * arc + bounce * .047 - .04 * (1 - launch)
       let poseIndex: number
@@ -196,18 +201,26 @@ export function moveAlongLeg(index: number, reduced: boolean, callbacks: {
         poseIndex = motionStart + Math.round(4 + launch * (startFrames - 5))
       } else if (progress >= brakeBegin) {
         poseIndex = brakeStart + Math.round(braking * brakeAtArrival * (brakeFrames - 1))
-      } else if (jumping) {
-        poseIndex = jumpStart + Math.round(Math.max(0, Math.min(1, jump)) * (jumpFrames - 1))
+      } else if (jump && jumpProgress < 0) {
+        const takeoff = (traveled - runningFrom) / (jump.from - runningFrom)
+        poseIndex = takeoffStart + Math.round(smoothStep(takeoff) * (takeoffFrames - 1))
+      } else if (airborne) {
+        poseIndex = flightStart + Math.round(jumpProgress * (flightFrames - 1))
+      } else if (jump) {
+        const bank = jump.from + jump.length
+        const landing = (traveled - bank) / (runningUntil - bank)
+        poseIndex = landingStart + Math.round(smoothStep(landing) * (landingFrames - 1))
       } else {
         poseIndex = runStart + Math.round(gait * runFrames) % runFrames
       }
       const dx = x1 - x0
       const tangentWeight = fraction * (1 - fraction) * dx
-      const groundY = y0 + (y1 - y0) * smoothStep(fraction)
-        + tangentWeight * ((1 - fraction) * slopes[segment] - fraction * slopes[segment + 1])
+      const groundY = airborne ? y0 + (y1 - y0) * fraction
+        : y0 + (y1 - y0) * smoothStep(fraction)
+          + tangentWeight * ((1 - fraction) * slopes[segment] - fraction * slopes[segment + 1])
       callbacks.paint(
         [x0 + dx * fraction, groundY],
-        (arc + terrainLift) * leg.arcs[segment] + bounce,
+        arc * (jump?.height ?? 0) + terrainLift * leg.arcs[segment] + bounce,
         { lean, stretch, index: poseIndex },
       )
     }

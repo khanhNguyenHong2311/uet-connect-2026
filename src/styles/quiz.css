@@ -23,7 +23,7 @@
 }
 .byte-stride {
   position: absolute; inset: 0; background-repeat: no-repeat;
-  background-size: 800% 1000%; background-position: var(--pose-x, 0%) var(--pose-y, 0%);
+  background-size: 800% 1200%; background-position: var(--pose-x, 0%) var(--pose-y, 0%);
 }
 .byte-shiver { animation: shiver 390ms ease-in-out; }
 @keyframes shiver { 20%, 60% { translate: -4px 1px; rotate: -5deg; } 40%, 80% { translate: 4px 0; rotate: 4deg; } }
