@@ -26,7 +26,7 @@ export const questionBank = [
   },
   {
     id: 'graduates-2022',
-    prompt: 'Trong số sinh viên UET năm 2022, tỉ lệ nữ khoảng bao nhiêu?',
+    prompt: 'Trong số sinh viên UET, tỉ lệ nữ khoảng bao nhiêu?',
     choices: ['1%', '0%', '11%', '36%'],
     correctIndex: 2,
   },
