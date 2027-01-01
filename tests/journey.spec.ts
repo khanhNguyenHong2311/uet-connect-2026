@@ -50,6 +50,7 @@ async function startIntroPlayback(page: Page) {
 }
 
 test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', async ({ page, context }) => {
+  test.setTimeout(55_000)
   const errors: string[] = []
   const media = new Set<string>()
   page.on('pageerror', (error) => errors.push(error.message))
@@ -128,18 +129,27 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   expect([...media].map((url) => url.match(/BYTE-[^-]+-\w+/)?.[0])).toEqual(['BYTE-V4-wide', 'BYTE-Cream-wide'])
 
   await expect(page.getByRole('heading', { name: 'Gặp gỡ.' })).toBeVisible()
-  await expect(page.locator('.memory-photo')).toHaveCount(3)
+  await expect(page.locator('.memory-photo')).toHaveCount(4)
+  await expect(page.locator('.memory-copy .eyebrow')).toHaveText('Ký ức 1 / 8')
   await screenshot(page, '04-gap-go-desktop')
-  const photo = page.getByRole('button', { name: 'Xem ảnh: Nữ sinh tạo dáng với khung check-in' })
+  const photo = page.getByRole('button', { name: /^Xem ảnh:/ }).first()
   await photo.click()
   await expect(page.getByRole('dialog')).toBeVisible()
+  const shown = page.getByRole('dialog').getByRole('img')
+  const firstCaption = await shown.getAttribute('alt')
+  await page.getByRole('button', { name: 'Ảnh tiếp theo' }).click()
+  await expect(shown).not.toHaveAttribute('alt', firstCaption!)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).not.toBeVisible()
   await expect(photo).toBeFocused()
-  await page.getByRole('button', { name: 'Ký ức tiếp theo' }).click()
-  await expect(page.getByRole('heading', { name: 'Gắn kết.' })).toBeVisible()
-  await page.getByRole('button', { name: 'Ký ức tiếp theo' }).click()
-  await expect(page.getByRole('heading', { name: 'Bùng cháy.' })).toBeVisible()
+  for (const [title, count] of [['Qua gian trại', 4], ['Thử sức', 4], ['Chấm điểm', 3], ['Gắn kết', 3], ['Dấu ấn', 3], ['Bùng cháy', 4], ['Chung một khung hình', 3]] as const) {
+    await expect(page.getByRole('button', { name: 'Xem lời mời', exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Ký ức tiếp theo' }).click()
+    await expect(page.getByRole('heading', { name: `${title}.` })).toBeVisible()
+    await expect.poll(() => page.locator('.memory-photo img').evaluateAll(
+      (images: HTMLImageElement[]) => images.filter((image) => image.complete && image.naturalWidth > 0).length,
+    )).toBe(count)
+  }
   await page.getByRole('button', { name: 'Xem lời mời' }).click()
   await expectScene(page, 'reveal')
   await expect(page.getByText('Thông tin đăng ký sẽ được cập nhật.')).toBeVisible()
@@ -233,6 +243,15 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
   await screenshot(page, '03-twist-mobile')
   await page.getByRole('button', { name: 'Bỏ qua' }).tap()
   await expectScene(page, 'memories')
+  const previewRatios = await page.locator('.memory-gallery img').evaluateAll(async (images) => {
+    return await Promise.all(images.map(async (node) => {
+      const image = node as HTMLImageElement
+      await image.decode()
+      const { width, height } = getComputedStyle(image)
+      return Math.abs(parseFloat(width) / parseFloat(height) - image.naturalWidth / image.naturalHeight)
+    }))
+  })
+  expect(Math.max(...previewRatios)).toBeLessThan(.01)
   await screenshot(page, '04-gap-go-mobile')
 
   const cdp = await context.newCDPSession(page)
@@ -241,15 +260,17 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 80, y: 498 }] })
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await cdp.detach()
-  await expect(page.getByRole('heading', { name: 'Gắn kết.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Qua gian trại.' })).toBeVisible()
   await page.locator('.memory-photo').evaluateAll((photos) => Promise.all(
     photos.flatMap((photo) => photo.getAnimations().map((animation) => animation.finished)),
   ))
-  await screenshot(page, '06-gan-ket-mobile')
-  await page.getByRole('button', { name: 'Ký ức tiếp theo' }).tap()
+  await screenshot(page, '06-qua-gian-trai-mobile')
+  await page.getByRole('button', { name: 'Bùng cháy', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Bùng cháy.' })).toBeVisible()
   await screenshot(page, '07-bung-chay-mobile')
-  await page.getByRole('button', { name: 'Đến lời mời' }).tap()
+  await page.getByRole('button', { name: 'Ký ức tiếp theo' }).click()
+  await expect(page.getByRole('heading', { name: 'Chung một khung hình.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Xem lời mời' }).click()
   await expectScene(page, 'reveal')
   await screenshot(page, '05-reveal-mobile')
   await page.getByRole('button', { name: 'Chia sẻ' }).tap()
