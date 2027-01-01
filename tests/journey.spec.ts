@@ -256,6 +256,25 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
   await context.close()
 })
 
+test('Mọi câu hỏi đều hiển thị đủ đáp án trên điện thoại nhỏ', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.addInitScript(() => {
+    Math.random = () => Number(location.hash.slice(1))
+  })
+  for (const [i, question] of questionBank.entries()) {
+    await page.goto('about:blank')
+    await page.goto('./#' + (i + 0.5) / questionBank.length)
+    await page.getByRole('button', { name: 'Bỏ qua' }).click()
+    await expectScene(page, 'quiz')
+    await expect(page.locator('#quiz-question')).toHaveText(question.prompt)
+    await page.evaluate(() => document.fonts.ready)
+    for (const choice of await page.locator('.choice').all()) {
+      await expect(choice).toBeInViewport({ ratio: 1 })
+    }
+  }
+})
+
 test('Các kích thước yêu cầu giữ vùng chạm và đáp án trong màn hình', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await skipIntro(page)

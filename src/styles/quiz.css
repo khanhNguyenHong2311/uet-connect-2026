@@ -122,6 +122,11 @@
   29% { opacity: .88; }
   46%, 100% { transform: translateX(100%); opacity: 0; }
 }
+@media (orientation: portrait), (min-height: 541px) {
+  .quiz-scene { height: 100vh; height: 100dvh; }
+  .journey-frame { flex-shrink: 1; }
+  .quiz-panel { flex: none; }
+}
 @media (max-width: 780px) {
   .journey-frame { height: min(65vh, calc(100vh - 277px)); height: min(65dvh, calc(100dvh - 277px)); }
   .quiz-content h1 { margin-bottom: 13px; }
