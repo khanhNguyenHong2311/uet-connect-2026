@@ -19,13 +19,13 @@ export const questionBank = [
   },
   {
     id: 'connect-tug-of-war',
-    prompt: 'UET Connect 2024 có giải thi đấu trò chơi dân gian nào?',
+    prompt: 'Ở UET Connect 2025, các đội tranh tài trong trò chơi dân gian nào?',
     choices: ['Ô ăn quan', 'Cướp cờ', 'Nhảy bao bố', 'Kéo co'],
     correctIndex: 3,
   },
   {
     id: 'connect-makerthon',
-    prompt: 'Trong chung kết UET Makerthon 2024, xe của các đội phải vượt qua thử thách nào?',
+    prompt: 'Trong chung kết UET Makerthon 2025, xe của các đội phải vượt qua thử thách nào?',
     choices: ['Một mê cung', 'Một cầu treo', 'Một đường hầm', 'Một dốc cát'],
     correctIndex: 0,
   },
@@ -37,14 +37,14 @@ export const questionBank = [
   },
   {
     id: 'connect-venue',
-    prompt: 'UET Connect 2024 diễn ra tại địa chỉ nào ở Hà Nội?',
-    choices: ['1 Đại Cồ Việt', '144 Xuân Thủy', '334 Nguyễn Trãi', '136 Xuân Thủy'],
+    prompt: 'Ngày 7/12/2025, sinh viên đến đâu để tham dự UET Connect?',
+    choices: ['Công viên Cầu Giấy', 'Quảng trường ĐHQGHN', 'Sân vận động Mỹ Đình', 'Phố đi bộ Hồ Gươm'],
     correctIndex: 1,
   },
   {
-    id: 'connect-theme',
-    prompt: 'Chủ đề UET Connect 2024 là “Road to Home – Back to …”. Từ còn thiếu là gì?',
-    choices: ['Dreams', 'Campus', 'Friends', 'Memories'],
+    id: 'fit-mission',
+    prompt: 'Trong câu chuyện của gian trại FIT tại UET Connect 2026, bạn có nhiệm vụ gì?',
+    choices: ['Khám phá hành tinh mới', 'Truy tìm kho báu', 'Giải mã tín hiệu vũ trụ', 'Giải cứu nhân loại khỏi AI'],
     correctIndex: 3,
   },
   {
@@ -54,9 +54,9 @@ export const questionBank = [
     correctIndex: 0,
   },
   {
-    id: 'connect-quiz',
-    prompt: 'Ban tổ chức UET Connect 2024 chọn nền tảng nào để chơi đố vui?',
-    choices: ['Quizizz', 'Mentimeter', 'Kahoot!', 'Socrative'],
+    id: 'fit-name',
+    prompt: 'Tại UET, FIT là viết tắt của cụm từ nào?',
+    choices: ['Faculty of Internet Technology', 'Faculty of Industrial Technology', 'Faculty of Information Technology', 'Faculty of Information Theory'],
     correctIndex: 2,
   },
 ]
