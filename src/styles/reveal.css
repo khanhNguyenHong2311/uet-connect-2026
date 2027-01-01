@@ -26,28 +26,31 @@
 .organizer-logo { width: auto; height: min(90px, 14vh); margin-bottom: 15px; object-fit: contain; }
 .reveal-content .eyebrow { color: #ffdfb4; }
 .reveal-content h1 {
-  font: 550 clamp(49px, 9.9vw, 150px)/.98 var(--serif); letter-spacing: -.063em;
+  font: 550 min(9.2vw, 150px)/1.04 var(--serif); letter-spacing: -.055em;
   margin: 9px 0 16px; text-shadow: 0 4px 31px #152c4878;
 }
 .reveal-content h1 em { color: #ffc68b; font-style: normal; }
 .reveal-message { font: 440 clamp(18px, 2.45vw, 33px)/1.22 var(--serif); letter-spacing: -.015em; color: #fff5e8; text-wrap: balance; }
-.event-details { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 21px; margin-top: 19px; }
+.event-details { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 21px; margin-top: 26px; text-shadow: 0 1px 5px #10233a; }
 .event-details span { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 750; }
-.registration { margin-top: 22px; }
-.registration-status { font-size: 12px; font-weight: 680; color: #f0dfd0; margin: 23px 0 0; }
-.reveal-actions { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 12px; gap: 9px; }
+.event-details svg { flex: none; color: #ffdfb4; }
+.reveal-actions { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 24px; gap: 9px; }
+@media (max-width: 720px) {
+  .event-details { flex-direction: column; align-items: center; gap: 10px; }
+  .event-details span { text-wrap: balance; line-height: 1.5; }
+}
 .share-result { min-height: 26px; padding: 6px 0 0; display: grid; gap: 8px; color: #ffe2b7; font-size: 12px; }
 .share-result input { width: min(100%, 280px); padding: 8px 10px; border-radius: 5px; border: 1px solid #daeaf9; color: #203e57; background: #fff; }
 @keyframes reveal-land { from { transform: scale(1.1); } to { transform: scale(1.03); } }
 @keyframes reveal-copy { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0; } }
 @media (orientation: portrait) {
-  .reveal-content h1 { font-size: clamp(49px, 12.75vw, 100px); }
+  .reveal-content h1 { font-size: min(9.6vw, 100px); }
   .reveal-landscape { background-position: 62% 25%; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
   .reveal-content { padding-top: calc(var(--top) + 45px); padding-bottom: 10px; }
-  .reveal-content h1 { font-size: clamp(42px, 15vh, 72px); margin-bottom: 8px; }
+  .reveal-content h1 { font-size: min(9.2vw, 15vh, 72px); margin-bottom: 8px; }
   .reveal-symbol { width: 42px; height: 42px; margin-bottom: 9px; }
   .reveal-symbol svg { width: 24px; }
-  .registration-status { margin-top: 12px; }
+  .event-details, .reveal-actions { margin-top: 12px; }
 }

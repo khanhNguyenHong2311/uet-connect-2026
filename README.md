@@ -26,7 +26,7 @@ Thư mục `dist/` chứa toàn bộ website tĩnh, bao gồm video, ảnh và f
 
 | Nội dung | Nơi chỉnh sửa |
 | --- | --- |
-| Tên, thời gian, địa điểm, URL đăng ký, key visual và logo | [`src/data/eventConfig.ts`](src/data/eventConfig.ts). Import file hình trong cấu hình trước khi gán. |
+| Tên, thời gian, địa điểm, key visual và logo | [`src/data/eventConfig.ts`](src/data/eventConfig.ts). Import file hình trong cấu hình trước khi gán. |
 | Ngân hàng câu hỏi và đáp án UET Connect 2026 | [`src/data/questions.ts`](src/data/questions.ts). Mỗi lượt rút ngẫu nhiên 5 câu khác nhau trong 10 câu. |
 | Tên chương, mô tả và ảnh recap | [`src/data/memories.ts`](src/data/memories.ts). Thêm ảnh mới vào `src/assets/` rồi import vào danh sách. |
 | Video, poster và tài nguyên gameplay | [`src/data/assets.ts`](src/data/assets.ts). Hai hướng của intro dùng `BYTE-GiftIntro` và cú twist dùng ba bản `BYTE-Gift` từ kit (dọc, ngang 16:9 và ngang 1910×1006). |
@@ -34,7 +34,7 @@ Thư mục `dist/` chứa toàn bộ website tĩnh, bao gồm video, ảnh và f
 
 Chín ảnh recap được trích từ các ảnh nhúng trong `UET_Connect_2024_2025_Kho_anh (1).docx`. Mã ảnh lần lượt là `FB24-15`, `FB24-16`, `FB25-30` cho Gặp gỡ, `FB25-02`, `FB24-07`, `FB25-27` cho Gắn kết và `FB25-46`, `FB25-41`, `FB24-36` cho Bùng cháy. Bản xem lớn sử dụng độ phân giải sẵn có trong tài liệu, tối đa 1440 px. Ba ảnh gala dùng các bản xem trước của kho ảnh.
 
-Thời gian, địa điểm, URL đăng ký, key visual và logo chính thức đang chờ bổ sung. Website hiển thị nền núi và cực quang cùng lời nhắn về đăng ký trong thời gian chờ. Khi cung cấp URL, lời nhắn sẽ chuyển thành nút dẫn đến trang đăng ký.
+Màn cuối là thư mời dự hội trại với thời gian, địa điểm và hai nút Chia sẻ, Chơi lại.
 
 ## Quyết định triển khai
 

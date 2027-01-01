@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, MapPin, RotateCcw, Share2, Snowflake } from 'lucide-react'
+import { CalendarDays, MapPin, RotateCcw, Share2, Snowflake } from 'lucide-react'
 import { useState } from 'react'
 import { Atmosphere } from '../components/Atmosphere'
 import { Masthead } from '../components/Masthead'
@@ -51,7 +51,7 @@ export function RevealScene({ muted, onToggleSound, onReplay }: Props) {
         {eventConfig.organizerLogo
           ? <img className="organizer-logo" src={eventConfig.organizerLogo} alt={eventConfig.organizerLogoAlt} />
           : <span className="reveal-symbol" aria-hidden="true"><Snowflake size={33} strokeWidth={1.25} /></span>}
-        <span className="eyebrow">Hẹn gặp bạn tại hội trại</span>
+        <span className="eyebrow">Chạm băng để bật lửa</span>
         <h1 id="reveal-title" tabIndex={-1}>{eventConfig.name}<em>.</em></h1>
         <p className="reveal-message">Bắc Cực đã đủ lạnh rồi.<br />Còn thiếu bạn để nơi này ấm lên.</p>
         {(eventConfig.date || eventConfig.venue) && (
@@ -60,9 +60,6 @@ export function RevealScene({ muted, onToggleSound, onReplay }: Props) {
             {eventConfig.venue && <span><MapPin size={17} aria-hidden="true" /> {eventConfig.venue}</span>}
           </div>
         )}
-        {eventConfig.registrationUrl
-          ? <a className="light-button registration" href={eventConfig.registrationUrl}>Đăng ký tham gia <ArrowUpRight size={18} aria-hidden="true" /></a>
-          : <p className="registration-status">Thông tin đăng ký sẽ được cập nhật.</p>}
         <div className="reveal-actions">
           <button type="button" className="light-button" onClick={() => void share()}><Share2 size={17} aria-hidden="true" /> Chia sẻ</button>
           <button type="button" className="pill-button" onClick={onReplay}><RotateCcw size={17} aria-hidden="true" /> Chơi lại</button>

@@ -141,7 +141,9 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   await expect(page.getByRole('heading', { name: 'Bùng cháy.' })).toBeVisible()
   await page.getByRole('button', { name: 'Xem lời mời' }).click()
   await expectScene(page, 'reveal')
-  await expect(page.getByText('Thông tin đăng ký sẽ được cập nhật.')).toBeVisible()
+  await expect(page.getByText('Thông tin đăng ký sẽ được cập nhật.')).toHaveCount(0)
+  await expect(page.locator('.event-details')).toContainText('17.01.2027')
+  await expect(page.locator('.event-details')).toContainText('144 Xuân Thủy')
   await expect(page.getByRole('link', { name: 'Đăng ký tham gia' })).toHaveCount(0)
   await screenshot(page, '05-reveal-desktop')
 
