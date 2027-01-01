@@ -12,9 +12,9 @@ export const questionBank = [
     correctIndex: 2,
   },
   {
-    id: 'connect-anniversary',
-    prompt: 'UET Connect 2024 đánh dấu bao nhiêu năm thành lập Trường Đại học Công nghệ?',
-    choices: ['15 năm', '20 năm', '25 năm', '30 năm'],
+    id: 'connect-frequency',
+    prompt: 'UET Connect thường được tổ chức mỗi … một lần.',
+    choices: ['6 tháng', '1 năm', '2 năm', '3 năm'],
     correctIndex: 1,
   },
   {
