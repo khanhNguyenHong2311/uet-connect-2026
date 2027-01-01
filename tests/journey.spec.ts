@@ -141,7 +141,7 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).not.toBeVisible()
   await expect(photo).toBeFocused()
-  for (const [title, count] of [['Qua gian trại', 3], ['Thử sức', 3], ['Chấm điểm', 3], ['Gắn kết', 3], ['Dấu ấn', 3], ['Bùng cháy', 3], ['Chung một khung hình', 3]] as const) {
+  for (const [title, count] of [['Sắc màu gian trại', 3], ['Thử sức', 3], ['Tranh tài gian trại', 3], ['Gắn kết', 3], ['Vinh danh', 3], ['Bùng cháy', 3], ['Chung một khung hình', 3]] as const) {
     await expect(page.getByRole('button', { name: 'Xem lời mời', exact: true })).toHaveCount(0)
     await page.getByRole('button', { name: 'Ký ức tiếp theo' }).click()
     await expect(page.getByRole('heading', { name: `${title}.` })).toBeVisible()
@@ -253,7 +253,7 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 80, y: 498 }] })
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await cdp.detach()
-  await expect(page.getByRole('heading', { name: 'Qua gian trại.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sắc màu gian trại.' })).toBeVisible()
   await page.locator('.memory-photo').evaluateAll((photos) => Promise.all(
     photos.flatMap((photo) => photo.getAnimations().map((animation) => animation.finished)),
   ))

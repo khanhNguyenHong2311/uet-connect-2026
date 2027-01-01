@@ -41,7 +41,7 @@ interface MemoryChapter {
 export const memories: MemoryChapter[] = [
   {
     title: "Gặp gỡ", theme: "frost",
-    description: "Check-in và gặp bạn bè trong ngày hội.",
+    description: "Check-in, giao lưu và kết nối cộng đồng FIT.",
     photos: [
       { src: photo594964777, label: "Check-in tại gian FIT", alt: "Sinh viên check-in tại gian FIT", year: "2025" },
       { src: photo597834198, label: "Sinh viên tham dự ngày hội", alt: "Sinh viên tham dự ngày hội", year: "2025" },
@@ -49,8 +49,8 @@ export const memories: MemoryChapter[] = [
     ],
   },
   {
-    title: "Qua gian trại", theme: "frost",
-    description: "Đi một vòng qua gian FIT, xem mô hình và cách các bạn trang trí gian trại.",
+    title: "Sắc màu gian trại", theme: "frost",
+    description: "Khám phá không gian trưng bày mang dấu ấn Khoa Công nghệ thông tin.",
     photos: [
       { src: photo481919843, label: "Gian trại 2024", alt: "Sinh viên tham quan gian trại FIT năm 2024", year: "2024" },
       { src: photo596811336, label: "Mô hình tại gian trại", alt: "Mô hình do sinh viên trưng bày", year: "2025", ratio: 960 / 1440 },
@@ -59,7 +59,7 @@ export const memories: MemoryChapter[] = [
   },
   {
     title: "Thử sức", theme: "frost",
-    description: "Thi lập trình, chơi mini game, kéo co và xem sản phẩm sinh viên.",
+    description: "Thi lập trình, mini game, kéo co và khám phá sản phẩm trưng bày của khoa.",
     photos: [
       { src: photo481232492, label: "Thử thách lập trình", alt: "Sinh viên tham gia thử thách lập trình tại gian trại", year: "2024" },
       { src: photo481274667, label: "Kéo co", alt: "Sinh viên thi kéo co", year: "2024", ratio: 960 / 1440 },
@@ -67,8 +67,8 @@ export const memories: MemoryChapter[] = [
     ],
   },
   {
-    title: "Chấm điểm", theme: "dusk",
-    description: "Các thầy cô ghé từng gian để nghe giới thiệu và chấm điểm.",
+    title: "Tranh tài gian trại", theme: "dusk",
+    description: "Thuyết trình ý tưởng và chinh phục ban giám khảo.",
     photos: [
       { src: photo596048968, label: "Chấm điểm gian FIT", alt: "Thầy cô thăm và chấm điểm gian FIT", year: "2025" },
       { src: photo596426078, label: "Thầy cô đi thăm gian", alt: "Các thầy trong buổi tham quan và chấm điểm gian trại", year: "2025", ratio: 960 / 1440 },
@@ -77,7 +77,7 @@ export const memories: MemoryChapter[] = [
   },
   {
     title: "Gắn kết", theme: "dusk",
-    description: "Sau khi chấm điểm, cả nhóm tập trung chụp ảnh lưu niệm trước gian trại.",
+    description: "Cùng tập thể FIT lưu giữ những khoảnh khắc đáng nhớ.",
     photos: [
       { src: photo597395602, label: "Tập thể FIT 2025", alt: "Tập thể FIT chụp ảnh trước gian trại năm 2025", year: "2025" },
       { src: photo596450514, label: "Cùng tập trung", alt: "Sinh viên tập trung trước gian trại", year: "2025", ratio: 960 / 1440 },
@@ -85,8 +85,8 @@ export const memories: MemoryChapter[] = [
     ],
   },
   {
-    title: "Dấu ấn", theme: "dusk",
-    description: "Tuyên dương Sinh viên 5 tốt và tổng kết công tác Đoàn khoa.",
+    title: "Vinh danh", theme: "dusk",
+    description: "Tôn vinh thành tích và những đóng góp cho phong trào sinh viên.",
     photos: [
       { src: photo597592269, label: "Trao giấy tuyên dương Sinh viên 5 tốt", alt: "Trao giấy tuyên dương Sinh viên 5 tốt trên sân khấu", year: "2025" },
       { src: photo596074371, label: "Tổng kết công tác Đoàn", alt: "Các đại diện trên sân khấu trong phần tổng kết công tác Đoàn khoa", year: "2025" },
@@ -95,7 +95,7 @@ export const memories: MemoryChapter[] = [
   },
   {
     title: "Bùng cháy", theme: "night",
-    description: "Các tiết mục văn nghệ nối nhau trên sân khấu, bên dưới là tiếng cổ vũ của sinh viên.",
+    description: "Đêm gala giao lưu văn nghệ, hết mình cùng âm nhạc.",
     photos: [
       { src: photo481309149, label: "Tiết mục nhảy", alt: "Tiết mục nhảy trong đêm văn nghệ", year: "2024" },
       { src: photo483487928, label: "Đồng diễn", alt: "Tiết mục đồng diễn trên sân khấu", year: "2024" },
@@ -104,7 +104,7 @@ export const memories: MemoryChapter[] = [
   },
   {
     title: "Chung một khung hình", theme: "night",
-    description: "Những tấm ảnh tập thể sau đêm văn nghệ.",
+    description: "Lưu giữ kỷ niệm, hẹn mùa hội tiếp theo.",
     photos: [
       { src: photo596819501, label: "Tập thể năm 2025", alt: "Ảnh tập thể đêm hội UET Connect 2025", year: "2025" },
       { src: photo481217967, label: "Tập thể năm 2024", alt: "Ảnh tập thể trên sân khấu đêm hội UET Connect 2024", year: "2024" },
