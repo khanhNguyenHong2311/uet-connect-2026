@@ -13,7 +13,7 @@
   pointer-events: none;
   background: linear-gradient(180deg, #10233a81, transparent 24%, transparent 48%, #10233850 70%, #0d1b30c4 100%);
 }
-.twist .cinematic-shade { background: linear-gradient(180deg, #10233a65, transparent 20%, transparent 78%, #0d1b3090 100%); }
+.twist .cinematic-shade { background: linear-gradient(180deg, #10233a65, transparent 20%, transparent 91%, #0d1b3040 100%); }
 .intro-type {
   position: absolute; z-index: 2; inset: auto var(--right) calc(var(--bottom) + clamp(78px, 13vh, 146px)) var(--left);
   text-shadow: 0 3px 25px #0c284b8c; transition: opacity 800ms, transform 800ms; pointer-events: none;

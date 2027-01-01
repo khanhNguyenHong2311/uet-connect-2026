@@ -20,7 +20,7 @@ interface Props {
 }
 
 export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
-  const [questions] = useState(() => createQuestionRun(legs.length - 1))
+  const [questions] = useState(() => createQuestionRun(legs.length))
   const [completed, setCompleted] = useState(0)
   const [correct, setCorrect] = useState<number | null>(null)
   const [wrong, setWrong] = useState<number | null>(null)
@@ -95,7 +95,8 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
           <img className="trail-art" src={assets.trail} alt="" draggable={false} />
           <div className="fire-aura" style={{ left: `${goal[0]}%`, top: `${goal[1]}%` }} aria-hidden="true" />
           <div className="goal-item" style={{ left: `${goal[0]}%`, top: `${goal[1]}%` }}>
-            <img src={assets.goal} alt="Điện thoại cạnh đống lửa" draggable={false} />
+            <img className="campfire" src={assets.goal} alt="" draggable={false} />
+            <img className="gift" src={assets.gift} alt="Hộp quà đỏ cạnh đốm lửa" draggable={false} />
           </div>
           <div className="byte-shadow" ref={shadow} />
           <div className="byte-anchor" ref={character} data-testid="byte-anchor" role="img" aria-label="Gấu trắng BYTE đeo khăn đỏ và balo bo mạch">
@@ -147,7 +148,7 @@ export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
               <div className="arrival">
                 <h1 id="arrival-title" tabIndex={-1}>BYTE đã đến đích!</h1>
                 <button type="button" className="dark-button pickup-button" onClick={onEnd}>
-                  <Sparkles size={18} aria-hidden="true" /> Nhặt điện thoại <ArrowRight size={18} aria-hidden="true" />
+                  <Sparkles size={18} aria-hidden="true" /> Mở hộp quà <ArrowRight size={18} aria-hidden="true" />
                 </button>
               </div>
             )}

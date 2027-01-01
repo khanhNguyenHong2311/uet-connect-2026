@@ -7,8 +7,8 @@ export const questionBank = [
   },
   {
     id: 'connect-organizer',
-    prompt: 'Hai tổ chức nào phối hợp tổ chức UET Connect 2025?',
-    choices: ['Hội Cựu sinh viên', 'Công đoàn trường', 'Đoàn Thanh niên và Hội Sinh viên trường', 'Hội đồng trường'],
+    prompt: 'Đơn vị nào tổ chức ngày hội Tự hào sinh viên UET năm 2025?',
+    choices: ['Hội Cựu sinh viên', 'Công đoàn trường', 'Đoàn Thanh niên và Hội Sinh viên', 'Hội đồng trường'],
     correctIndex: 2,
   },
   {
@@ -19,32 +19,32 @@ export const questionBank = [
   },
   {
     id: 'connect-tug-of-war',
-    prompt: 'Bộ ảnh UET Connect 2024 ghi lại trận đấu nào trước khu trại?',
-    choices: ['Nhảy dây', 'Đua tiếp sức', 'Nhảy bao bố', 'Kéo co'],
+    prompt: 'Ở UET Connect 2025, các đội tranh tài trong trò chơi dân gian nào?',
+    choices: ['Ô ăn quan', 'Cướp cờ', 'Nhảy bao bố', 'Kéo co'],
     correctIndex: 3,
   },
   {
     id: 'connect-makerthon',
-    prompt: 'Ở UET Connect 2024, xe dự thi UET Makerthon phải tìm đường qua đâu?',
+    prompt: 'Trong chung kết UET Makerthon 2025, xe của các đội phải vượt qua thử thách nào?',
     choices: ['Một mê cung', 'Một cầu treo', 'Một đường hầm', 'Một dốc cát'],
     correctIndex: 0,
   },
   {
     id: 'connect-clubs',
-    prompt: 'Ngày hội câu lạc bộ nào diễn ra cùng UET Connect 2025?',
+    prompt: 'Sự kiện nào dành cho các câu lạc bộ diễn ra cùng UET Connect 2025?',
     choices: ['UET Open Day', 'UET Career Day', 'UET Clubs’ Day', 'UET Sports Day'],
     correctIndex: 2,
   },
   {
-    id: 'connect-japit',
-    prompt: 'Bộ ảnh UET Connect 2025 ghi lại hoạt động nào tại gian JAPIT?',
-    choices: ['Kịch câm', 'Cosplay', 'Múa rối', 'Hát chèo'],
+    id: 'connect-venue',
+    prompt: 'Ngày 7/12/2025, sinh viên đến đâu để tham dự UET Connect?',
+    choices: ['Công viên Cầu Giấy', 'Quảng trường ĐHQGHN', 'Sân vận động Mỹ Đình', 'Phố đi bộ Hồ Gươm'],
     correctIndex: 1,
   },
   {
-    id: 'connect-agriculture',
-    prompt: 'Gian trại Khoa Công nghệ Nông nghiệp tại UET Connect 2025 giới thiệu mô hình gì?',
-    choices: ['Nhà máy tự động', 'Đô thị thông minh', 'Xe tự hành', 'Nông nghiệp thông minh'],
+    id: 'fit-mission',
+    prompt: 'Trong câu chuyện của gian trại FIT tại UET Connect 2026, bạn có nhiệm vụ gì?',
+    choices: ['Khám phá hành tinh mới', 'Truy tìm kho báu', 'Giải mã tín hiệu vũ trụ', 'Giải cứu nhân loại khỏi AI'],
     correctIndex: 3,
   },
   {
@@ -53,24 +53,23 @@ export const questionBank = [
     choices: ['Sinh viên 5 tốt', 'Thanh niên tiên tiến', 'Gương mặt trẻ tiêu biểu', 'Sao tháng Giêng'],
     correctIndex: 0,
   },
+  {
+    id: 'fit-name',
+    prompt: 'Tại UET, FIT là viết tắt của cụm từ nào?',
+    choices: ['Faculty of Internet Technology', 'Faculty of Industrial Technology', 'Faculty of Information Technology', 'Faculty of Information Theory'],
+    correctIndex: 2,
+  },
 ]
-
-export const finalQuestion = {
-  id: 'connect-gala',
-  prompt: 'Hoạt động nào khuấy động sân khấu đêm gala UET Connect?',
-  choices: ['Bài báo khoa học', 'Đồ án tốt nghiệp', 'Tiết mục văn nghệ', 'Bản thiết kế trại'],
-  correctIndex: 2,
-}
 
 export function createQuestionRun(randomCount: number) {
   const pool = [...questionBank]
   const count = Math.min(randomCount, pool.length)
-  // Partial Fisher–Yates draws a distinct question for each opening stage.
+  // Partial Fisher–Yates draws one distinct question per stage.
   for (let i = 0; i < count; i++) {
     const j = i + Math.floor(Math.random() * (pool.length - i))
     const drawn = pool[j]
     pool[j] = pool[i]
     pool[i] = drawn
   }
-  return [...pool.slice(0, count), finalQuestion]
+  return pool.slice(0, count)
 }

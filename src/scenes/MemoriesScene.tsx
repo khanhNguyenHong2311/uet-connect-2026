@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Atmosphere } from '../components/Atmosphere'
 import { Masthead } from '../components/Masthead'
 import { assets } from '../data/assets'
-import { memories, type MemoryPhoto } from '../data/memories'
+import { memories } from '../data/memories'
 import { useSceneFocus } from '../hooks/useSceneFocus'
 import '../styles/memories.css'
 
@@ -13,17 +13,6 @@ interface Props {
   onEnd: () => void
 }
 
-const photoRatio = (photo: MemoryPhoto) => photo.ratio ?? 1.5
-
-function arrangePhotos(photos: MemoryPhoto[]) {
-  const landscape = photos.filter((photo) => photoRatio(photo) >= 1)
-  const portraits = photos.filter((photo) => photoRatio(photo) < 1)
-  const columns = portraits.length === 0 ? [landscape.slice(0, 2), landscape.slice(2)]
-    : portraits.length === 1 ? [landscape.slice(0, 1), landscape.slice(1), portraits]
-      : [landscape, ...portraits.map((photo) => [photo])]
-  return columns.filter((column) => column.length)
-}
-
 export function MemoriesScene({ muted, onToggleSound, onEnd }: Props) {
   const [index, setIndex] = useState(0)
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
@@ -31,10 +20,7 @@ export function MemoriesScene({ muted, onToggleSound, onEnd }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLButtonElement | null>(null)
   const chapter = memories[index]
-  const columns = chapter.layout === 'feature'
-    ? [chapter.photos.slice(0, 1), chapter.photos.slice(1)]
-    : arrangePhotos(chapter.photos)
-  const galleryPhotos = columns.flat()
+  const galleryPhotos = chapter.photos
   const photo = photoIndex === null ? null : galleryPhotos[photoIndex]
   const isLast = index === memories.length - 1
   useSceneFocus('#memory-title', index)
@@ -79,23 +65,17 @@ export function MemoriesScene({ muted, onToggleSound, onEnd }: Props) {
             <h1 id="memory-title" tabIndex={-1}>{chapter.title}<em>.</em></h1>
             <p>{chapter.description}</p>
           </div>
-          <div className="memory-gallery" data-layout={chapter.layout}>
-            {columns.map((column) => (
-              <div className="memory-column" key={column[0].src} style={{
-                flexGrow: 1 / column.reduce((height, item) => height + 1 / photoRatio(item), 0),
-              }}>
-                {column.map((item) => (
-                  <button type="button" className={`memory-photo${photoRatio(item) < 1 ? ' memory-portrait' : ''}`} key={item.src}
-                    aria-label={`Xem ảnh: ${item.alt}`} onClick={(event) => {
-                      opener.current = event.currentTarget
-                      setPhotoIndex(galleryPhotos.indexOf(item))
-                    }}>
-                    <span className="photo-tape" aria-hidden="true" />
-                    <img src={item.src} alt="" />
-                    <span className="photo-caption"><strong>{item.label}</strong><span>{item.year} <Expand size={14} aria-hidden="true" /></span></span>
-                  </button>
-                ))}
-              </div>
+          <div className="photo-fan">
+            {chapter.photos.map((item, imageIndex) => (
+              <button type="button" className="memory-photo" key={item.src}
+                aria-label={`Xem ảnh: ${item.alt}`} onClick={(event) => {
+                  opener.current = event.currentTarget
+                  setPhotoIndex(imageIndex)
+                }}>
+                <span className="photo-tape" aria-hidden="true" />
+                <img src={item.src} alt="" />
+                <span className="photo-caption">{item.year} <Expand size={14} aria-hidden="true" /></span>
+              </button>
             ))}
           </div>
         </div>
