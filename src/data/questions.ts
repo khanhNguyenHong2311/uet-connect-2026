@@ -48,10 +48,10 @@ export const questionBank = [
     correctIndex: 3,
   },
   {
-    id: 'connect-icebreaker',
-    prompt: 'Ở hội trại, khi được rủ chơi trò “phá băng”, bạn sẽ làm gì?',
-    choices: ['Làm quen với bạn mới', 'Thi đục tượng băng', 'Giải mã mật thư', 'Tìm đường qua mê cung'],
-    correctIndex: 0,
+    id: 'fit-history',
+    prompt: 'Trước khi thuộc UET, Khoa Công nghệ Thông tin được thành lập tại trường nào?',
+    choices: ['Trường Đại học Bách khoa Hà Nội', 'Trường Đại học Khoa học Tự nhiên', 'Trường Đại học Sư phạm Hà Nội', 'Trường Đại học Kinh tế Quốc dân'],
+    correctIndex: 1,
   },
   {
     id: 'fit-name',
