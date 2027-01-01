@@ -27,7 +27,7 @@ Thư mục `dist/` chứa toàn bộ website tĩnh, bao gồm video, ảnh và f
 | Nội dung | Nơi chỉnh sửa |
 | --- | --- |
 | Tên, thời gian, địa điểm, URL đăng ký, key visual và logo | [`src/data/eventConfig.ts`](src/data/eventConfig.ts). Import file hình trong cấu hình trước khi gán. |
-| Ngân hàng câu hỏi và đáp án UET Connect 2026 | [`src/data/questions.ts`](src/data/questions.ts). Mỗi lượt rút 4 trong 9 câu cho chặng đầu và kết thúc bằng câu về đêm gala UET Connect. |
+| Ngân hàng câu hỏi và đáp án UET Connect 2026 | [`src/data/questions.ts`](src/data/questions.ts). Mỗi lượt rút ngẫu nhiên 5 câu khác nhau trong 10 câu. |
 | Tên chương, mô tả và ảnh recap | [`src/data/memories.ts`](src/data/memories.ts). Thêm ảnh mới vào `src/assets/` rồi import vào danh sách. |
 | Video, poster và tài nguyên gameplay | [`src/data/assets.ts`](src/data/assets.ts). Hai hướng của intro dùng `BYTE-GiftIntro` và cú twist dùng ba bản `BYTE-Gift` từ kit (dọc, ngang 16:9 và ngang 1910×1006). |
 | Tuyến đi, điểm neo chân và nhịp từng chặng | [`src/data/checkpoints.ts`](src/data/checkpoints.ts). Dữ liệu được chuyển từ bản thử trong kit và hiệu chỉnh theo mặt đường. |

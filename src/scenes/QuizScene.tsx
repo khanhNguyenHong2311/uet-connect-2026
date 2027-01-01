@@ -20,7 +20,7 @@ interface Props {
 }
 
 export function QuizScene({ muted, onToggleSound, onEnd, audio }: Props) {
-  const [questions] = useState(() => createQuestionRun(legs.length - 1))
+  const [questions] = useState(() => createQuestionRun(legs.length))
   const [completed, setCompleted] = useState(0)
   const [correct, setCorrect] = useState<number | null>(null)
   const [wrong, setWrong] = useState<number | null>(null)

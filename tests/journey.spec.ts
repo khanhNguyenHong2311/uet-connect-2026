@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
-import { finalQuestion, questionBank } from '../src/data/questions'
+import { questionBank } from '../src/data/questions'
 
 const stageCount = 5
 
 async function currentQuestion(page: Page) {
   const prompt = await page.locator('#quiz-question').textContent()
-  const question = [...questionBank, finalQuestion].find((item) => item.prompt === prompt)
+  const question = questionBank.find((item) => item.prompt === prompt)
   if (!question) throw new Error(`Câu hỏi ngoài ngân hàng: ${prompt}`)
   return question
 }
@@ -106,7 +106,6 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   for (let i = 1; i < stageCount; i++) {
     const question = await currentQuestion(page)
     expect(seen.has(question.id)).toBe(false)
-    expect(question.id === finalQuestion.id).toBe(i === stageCount - 1)
     seen.add(question.id)
     await page.keyboard.press(String(question.correctIndex + 1))
     await expectCompleted(page, i + 1)
