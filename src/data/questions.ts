@@ -1,66 +1,64 @@
 export const questionBank = [
-  // Meme nội bộ UET
-  {
-    id: 'stem-payment',
-    prompt: 'Bao giờ học bổng STEM giải ngân?',
-    choices: ['Hôm nay', 'Ngày mai', 'Khi tốt nghiệp', 'Sắp rồi em nhé'],
-    correctIndex: 3,
-  },
-  {
-    id: 'stem-k70-cn9',
-    prompt: 'K70 CN9 có được học bổng STEM không?',
-    choices: ['Có', 'Không', 'Đang xem xét', 'Hãy để thời gian trả lời'],
-    correctIndex: 3,
-  },
-  {
-    id: 'uet',
-    prompt: 'UET là viết tắt của trường đại học nào?',
-    choices: ['Đại học Em Thông Cảm', 'Đại học Bách khoa', 'Đại học Công nghệ', 'Đại học Giáo dục'],
-    correctIndex: 2,
-  },
-  {
-    id: 'exam-prep',
-    prompt: 'Khi nào sinh viên UET bắt đầu ôn thi?',
-    choices: ['Đầu học kỳ', 'Trước một tháng', 'Trước một tuần', 'Khi đứa cùng phòng bắt đầu học'],
-    correctIndex: 3,
-  },
-  {
-    id: 'graduates-2022',
-    prompt: 'Trong số sinh viên UET, tỉ lệ nữ khoảng bao nhiêu?',
-    choices: ['1%', '0%', '11%', '36%'],
-    correctIndex: 2,
-  },
-  // Truyền thống UET Connect
   {
     id: 'connect-tradition',
-    prompt: 'UET Connect là hoạt động truyền thống nào của trường?',
-    choices: ['Hội trại', 'Giải đấu Esports', 'Cuộc thi lập trình', 'Hội nghị tuyển dụng'],
+    prompt: 'UET Connect là hoạt động nào của Trường Đại học Công nghệ?',
+    choices: ['Hội trại sinh viên', 'Hội chợ việc làm', 'Giải thể thao', 'Hội thảo khoa học'],
     correctIndex: 0,
   },
   {
     id: 'connect-organizer',
-    prompt: 'Đơn vị nào tổ chức ngày hội truyền thống UET Connect?',
-    choices: ['Đoàn trường Đại học Công nghệ', 'Hội những người chờ học bổng STEM', 'Ban quản lý ký túc xá', 'Hội sinh viên ngủ quên tiết 1'],
-    correctIndex: 0,
+    prompt: 'Hai tổ chức nào phối hợp tổ chức UET Connect 2025?',
+    choices: ['Hội Cựu sinh viên', 'Công đoàn trường', 'Đoàn Thanh niên và Hội Sinh viên trường', 'Hội đồng trường'],
+    correctIndex: 2,
   },
   {
-    id: 'connect-frequency',
-    prompt: 'UET Connect được tổ chức với tần suất nào?',
-    choices: ['Hằng tháng', 'Hằng năm', 'Bốn năm một lần', 'Khi nào STEM giải ngân'],
+    id: 'connect-anniversary',
+    prompt: 'UET Connect 2024 diễn ra dịp kỷ niệm bao nhiêu năm thành lập trường?',
+    choices: ['15 năm', '20 năm', '25 năm', '30 năm'],
     correctIndex: 1,
   },
   {
-    id: 'connect-2024',
-    prompt: 'UET Connect 2024 diễn ra nhân dịp kỷ niệm bao nhiêu năm thành lập trường?',
-    choices: ['10 năm', '15 năm', '20 năm', '30 năm'],
+    id: 'connect-tug-of-war',
+    prompt: 'Bộ ảnh UET Connect 2024 ghi lại trận đấu nào trước khu trại?',
+    choices: ['Nhảy dây', 'Đua tiếp sức', 'Nhảy bao bố', 'Kéo co'],
+    correctIndex: 3,
+  },
+  {
+    id: 'connect-makerthon',
+    prompt: 'Ở UET Connect 2024, xe dự thi UET Makerthon phải tìm đường qua đâu?',
+    choices: ['Một mê cung', 'Một cầu treo', 'Một đường hầm', 'Một dốc cát'],
+    correctIndex: 0,
+  },
+  {
+    id: 'connect-clubs',
+    prompt: 'Ngày hội câu lạc bộ nào diễn ra cùng UET Connect 2025?',
+    choices: ['UET Open Day', 'UET Career Day', 'UET Clubs’ Day', 'UET Sports Day'],
     correctIndex: 2,
+  },
+  {
+    id: 'connect-japit',
+    prompt: 'Bộ ảnh UET Connect 2025 ghi lại hoạt động nào tại gian JAPIT?',
+    choices: ['Kịch câm', 'Cosplay', 'Múa rối', 'Hát chèo'],
+    correctIndex: 1,
+  },
+  {
+    id: 'connect-agriculture',
+    prompt: 'Gian trại Khoa Công nghệ Nông nghiệp tại UET Connect 2025 giới thiệu mô hình gì?',
+    choices: ['Nhà máy tự động', 'Đô thị thông minh', 'Xe tự hành', 'Nông nghiệp thông minh'],
+    correctIndex: 3,
+  },
+  {
+    id: 'connect-student-award',
+    prompt: 'Danh hiệu sinh viên nào được tuyên dương trong ngày hội UET Connect 2025?',
+    choices: ['Sinh viên 5 tốt', 'Thanh niên tiên tiến', 'Gương mặt trẻ tiêu biểu', 'Sao tháng Giêng'],
+    correctIndex: 0,
   },
 ]
 
 export const finalQuestion = {
-  id: 'byte-goal',
-  prompt: 'Thứ gì đang đợi BYTE ở phía trước?',
-  choices: ['Học bổng STEM', 'GPA 4.0', 'iPhone 18 Pro Max', 'Một người yêu trước Tết'],
+  id: 'connect-gala',
+  prompt: 'Hoạt động nào khuấy động sân khấu đêm gala UET Connect?',
+  choices: ['Bài báo khoa học', 'Đồ án tốt nghiệp', 'Tiết mục văn nghệ', 'Bản thiết kế trại'],
   correctIndex: 2,
 }
 
