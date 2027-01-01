@@ -69,7 +69,7 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   await screenshot(page, '01-intro-desktop')
   await expectScene(page, 'quiz')
   await screenshot(page, '02-quiz-desktop')
-  expect([...media].map((url) => url.match(/BYTE-[^-]+-\w+/)?.[0])).toEqual(['BYTE-V4-wide'])
+  expect([...media].map((url) => url.match(/BYTE-[^-]+-\w+/)?.[0])).toEqual(['BYTE-GiftIntro-wide'])
 
   const character = page.getByTestId('byte-anchor')
   const startingPosition = await character.evaluate((node) => (node as HTMLElement).style.left)
@@ -112,7 +112,7 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
     await expectCompleted(page, i + 1)
   }
 
-  const pickup = page.getByRole('button', { name: 'Nhặt điện thoại', exact: true })
+  const pickup = page.getByRole('button', { name: 'Mở hộp quà', exact: true })
   await pickup.hover()
   // The former arrival timer fired after 1850 ms, even without a click.
   await page.waitForTimeout(2100)
@@ -125,7 +125,7 @@ test('Desktop trải nghiệm trọn vẹn và phát video đúng một lần', 
   await page.waitForFunction(() => document.querySelector('video')!.currentTime > 3.5)
   await screenshot(page, '03-twist-desktop')
   await expectScene(page, 'memories')
-  expect([...media].map((url) => url.match(/BYTE-[^-]+-\w+/)?.[0])).toEqual(['BYTE-V4-wide', 'BYTE-Cream-wide'])
+  expect([...media].map((url) => url.match(/BYTE-[^-]+-\w+/)?.[0])).toEqual(['BYTE-GiftIntro-wide', 'BYTE-Gift-wide'])
 
   await expect(page.getByRole('heading', { name: 'Gặp gỡ.' })).toBeVisible()
   await expect(page.locator('.memory-photo')).toHaveCount(3)
@@ -224,7 +224,7 @@ test('Mobile vuốt ảnh, xoay video và gameplay, giữ trạng thái âm than
     return Math.abs(world.right - node.parentElement!.getBoundingClientRect().right)
   })
   expect(camera).toBeLessThan(2)
-  await page.getByRole('button', { name: 'Nhặt điện thoại', exact: true }).tap()
+  await page.getByRole('button', { name: 'Mở hộp quà', exact: true }).tap()
   await expectScene(page, 'twist')
   await expect(video).toHaveJSProperty('muted', false)
   await expect(video).toHaveJSProperty('videoWidth', 1080)
@@ -314,15 +314,15 @@ test('Video lỗi có ảnh dự phòng và tiếp tục được', async ({ pag
     await page.keyboard.press(String(question.correctIndex + 1))
     await expectCompleted(page, i + 1)
   }
-  await page.getByRole('button', { name: 'Nhặt điện thoại', exact: true }).click()
+  await page.getByRole('button', { name: 'Mở hộp quà', exact: true }).click()
   await expectScene(page, 'twist')
   await expect(page.getByAltText('BYTE nhìn hai bàn tay trống rỗng')).toBeVisible()
-  await expect(page.getByText('404 — iPhone Not Found.')).toBeVisible()
+  await expect(page.getByText('Trong hộp quà có gì?')).toBeVisible()
   await page.getByRole('button', { name: 'Tiếp tục' }).click()
   await expectScene(page, 'memories')
 })
 
-test('Cú twist chọn đúng ba phiên bản video BYTE-Cream và giữ thời điểm phát', async ({ page }) => {
+test('Cú twist chọn đúng ba phiên bản video BYTE-Gift và giữ thời điểm phát', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1919, height: 946 })
   await skipIntro(page)
@@ -330,7 +330,7 @@ test('Cú twist chọn đúng ba phiên bản video BYTE-Cream và giữ thời 
     await (await correctChoice(page)).click()
     await expectCompleted(page, i + 1)
   }
-  await page.getByRole('button', { name: 'Nhặt điện thoại', exact: true }).click()
+  await page.getByRole('button', { name: 'Mở hộp quà', exact: true }).click()
   await expectScene(page, 'twist')
   const video = page.locator('video')
   await expect(video).toHaveJSProperty('poster', '')

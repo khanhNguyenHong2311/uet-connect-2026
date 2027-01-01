@@ -1,6 +1,6 @@
 # BYTE — Hành trình tìm lại hơi ấm
 
-Trải nghiệm tương tác cho hội trại UET Connect. BYTE tỉnh dậy giữa bão tuyết, vượt qua năm chặng bằng cách trả lời câu hỏi, rồi khám phá ba chương ảnh recap trước khi đến lời mời hội trại. Chiếc iPhone là vật phẩm trong câu chuyện.
+Trải nghiệm tương tác cho hội trại UET Connect. BYTE tỉnh dậy giữa bão tuyết, vượt qua năm chặng bằng cách trả lời câu hỏi, rồi khám phá ba chương ảnh recap trước khi đến lời mời hội trại. Hộp quà đỏ là vật phẩm trong câu chuyện.
 
 ## Chạy trên máy
 
@@ -29,7 +29,7 @@ Thư mục `dist/` chứa toàn bộ website tĩnh, bao gồm video, ảnh và f
 | Tên, thời gian, địa điểm, URL đăng ký, key visual và logo | [`src/data/eventConfig.ts`](src/data/eventConfig.ts). Import file hình trong cấu hình trước khi gán. |
 | Ngân hàng câu hỏi và đáp án UET Connect 2026 | [`src/data/questions.ts`](src/data/questions.ts). Mỗi lượt rút 4 trong 9 câu cho chặng đầu và kết thúc bằng câu về đêm gala UET Connect. |
 | Tên chương, mô tả và ảnh recap | [`src/data/memories.ts`](src/data/memories.ts). Thêm ảnh mới vào `src/assets/` rồi import vào danh sách. |
-| Video, poster và tài nguyên gameplay | [`src/data/assets.ts`](src/data/assets.ts). Hai hướng của intro dùng `BYTE-V4` và cú twist dùng ba bản `BYTE-Cream` từ kit (dọc, ngang 16:9 và ngang 1910×1006). |
+| Video, poster và tài nguyên gameplay | [`src/data/assets.ts`](src/data/assets.ts). Hai hướng của intro dùng `BYTE-GiftIntro` và cú twist dùng ba bản `BYTE-Gift` từ kit (dọc, ngang 16:9 và ngang 1910×1006). |
 | Tuyến đi, điểm neo chân và nhịp từng chặng | [`src/data/checkpoints.ts`](src/data/checkpoints.ts). Dữ liệu được chuyển từ bản thử trong kit và hiệu chỉnh theo mặt đường. |
 
 Chín ảnh recap được trích từ các ảnh nhúng trong `UET_Connect_2024_2025_Kho_anh (1).docx`. Mã ảnh lần lượt là `FB24-15`, `FB24-16`, `FB25-30` cho Gặp gỡ, `FB25-02`, `FB24-07`, `FB25-27` cho Gắn kết và `FB25-46`, `FB25-41`, `FB24-36` cho Bùng cháy. Bản xem lớn sử dụng độ phân giải sẵn có trong tài liệu, tối đa 1440 px. Ba ảnh gala dùng các bản xem trước của kho ảnh.
@@ -39,7 +39,7 @@ Thời gian, địa điểm, URL đăng ký, key visual và logo chính thức �
 ## Quyết định triển khai
 
 - Năm chặng dùng ảnh địa hình liên tục và cùng hệ tọa độ với BYTE và đốm lửa. Bảng 96 khung hình từ cùng một sprite mô tả dáng đứng, lấy đà, chạy, nhảy và đặt chân dừng. Đùi và cẳng chân xoay quanh khớp với chiều dài cố định, giữ nguyên kích thước bàn chân. Khăn giữ dáng bay ngang và đung đưa theo nhịp chạy. Ở suối băng, BYTE bật từ một chân, vượt suối theo một cung rồi tiếp đất bằng chân bên kia trước khi thu bước. Camera giữ kích thước khung cảnh khi câu hỏi đổi. Có thể tạo lại bảng khung hình bằng `python scripts/render-byte-motion.py` với Pillow.
-- Sau câu 5, BYTE dừng cạnh đốm lửa. Người chơi bấm **Nhặt điện thoại** để mở đoạn phim cú twist. Khi video lỗi, màn hình hiện ảnh BYTE nhìn hai bàn tay trống cùng nút thử lại và tiếp tục.
+- Sau câu 5, BYTE dừng cạnh đốm lửa. Người chơi bấm **Mở hộp quà** để mở đoạn phim cú twist. Khi video lỗi, màn hình hiện ảnh BYTE nhìn hai bàn tay trống cùng nút thử lại và tiếp tục.
 - Video phủ kín vùng hiển thị và khôi phục thời điểm phát khi đổi nguồn. Cú twist dùng bản dọc ở màn hình portrait, bản ngang thường ở landscape dưới 11:6 và bản 1910×1006 ở landscape từ 11:6 trở lên. Chế độ giảm chuyển động cho phép chủ động phát hoặc bỏ qua phim.
 - Website chuẩn bị ảnh gameplay trong lúc mở đầu. Ảnh recap được tải khi mở từng chương. Mỗi cảnh chỉ tải MP4 phù hợp với hướng màn hình. Các MP4 gốc khoảng 6–9 MB mỗi bản.
 - Toàn bộ trải nghiệm chạy phía trình duyệt. Trên màn hình hỗ trợ, nút chia sẻ mở bảng chia sẻ của thiết bị. Nếu tính năng này vắng mặt, website thử sao chép liên kết và có ô chọn liên kết thủ công.

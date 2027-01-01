@@ -177,10 +177,10 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
   }
 
   return (
-    <section className={`cinematic ${intro ? 'intro' : 'twist'} ${status === 'error' ? 'clip-failed' : ''}`} aria-label={intro ? 'Mở đầu' : 'Chiếc điện thoại'}>
+    <section className={`cinematic ${intro ? 'intro' : 'twist'} ${status === 'error' ? 'clip-failed' : ''}`} aria-label={intro ? 'Mở đầu' : 'Hộp quà đỏ'}>
       <div className="video-backdrop" style={{ backgroundImage: `url(${assets.trail})` }} />
-      <video ref={video} className="cinematic-video" muted={muted} playsInline preload="auto" poster={poster} aria-label={intro ? 'BYTE tỉnh dậy giữa bão tuyết' : 'Chiếc điện thoại tan thành hạt sáng'} />
-      {!intro && <h1 id="twist-title" className="sr-only" tabIndex={-1}>Chiếc điện thoại</h1>}
+      <video ref={video} className="cinematic-video" muted={muted} playsInline preload="auto" poster={poster} aria-label={intro ? 'BYTE tỉnh dậy giữa bão tuyết' : 'Hộp quà đỏ tan thành những hạt sáng'} />
+      {!intro && <h1 id="twist-title" className="sr-only" tabIndex={-1}>Hộp quà đỏ</h1>}
       {status === 'error' && !intro && <img className="clip-fallback-image" src={assets.reaction} alt="BYTE nhìn hai bàn tay trống rỗng" />}
       <div className="cinematic-shade" aria-hidden="true" />
       <Masthead muted={muted} onToggleSound={onToggleSound}>
@@ -199,7 +199,7 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
       )}
       {status === 'error' && (
         <div className="video-message" role="status">
-          {intro ? <p>Đoạn phim chưa tải được.</p> : <><strong>404 — iPhone Not Found.</strong><p>Nhưng đã tìm thấy những kỷ niệm vô giá.</p></>}
+          {intro ? <p>Đoạn phim chưa tải được.</p> : <><strong>Trong hộp quà có gì?</strong><p>Những kỷ niệm vô giá.</p></>}
           <div className="video-message-actions">
             <button type="button" className="pill-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" /> Thử lại</button>
             <button type="button" className="light-button" onClick={skip}>Tiếp tục <ArrowRight size={17} aria-hidden="true" /></button>
@@ -207,7 +207,7 @@ export function VideoScene({ scene, muted, onToggleSound, onEnd }: Props) {
         </div>
       )}
       <div className="video-footer">
-        <span className="video-label">{intro ? 'Mở đầu' : 'Chiếc điện thoại'}</span>
+        <span className="video-label">{intro ? 'Mở đầu' : 'Hộp quà đỏ'}</span>
         {!intro && status !== 'error' && (
           <button type="button" className="icon-button playback" onClick={togglePlayback} aria-label={status === 'playing' ? 'Tạm dừng đoạn phim' : 'Phát đoạn phim'}>
             {status === 'playing' ? <Pause size={18} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
